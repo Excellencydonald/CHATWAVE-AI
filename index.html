@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#000000">
+<title>CHATWAVE AI</title>
+<style>
+:root{--bg:#212121;--panel:#171717;--hover:#2b2b2b;--text:#ececec;--muted:#a1a1aa;--line:#383838;--accent:#8b9cff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif;height:100dvh;overflow:hidden}
+button,textarea{font:inherit}button{cursor:pointer;color:inherit;border:0}
+.app{height:100dvh;display:flex}.sidebar{width:260px;background:var(--panel);display:flex;flex-direction:column;padding:12px;transition:transform .2s;flex-shrink:0}
+.brand{display:flex;align-items:center;gap:10px;padding:10px 8px 18px;font-weight:700;font-size:17px;letter-spacing:.2px}.logo{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#35d9e8,#6176ff 55%,#b56bff);color:#111;font-weight:900}
+.newchat,.navbtn,.history button{width:100%;background:transparent;text-align:left;padding:11px 12px;border-radius:9px;color:var(--text);display:flex;gap:11px;align-items:center}.newchat{border:1px solid #444;margin-bottom:16px}.newchat:hover,.navbtn:hover,.history button:hover{background:var(--hover)}
+.sectionlabel{font-size:12px;color:var(--muted);padding:12px 10px 6px}.history{overflow:auto;flex:1}.history button{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.profile{border-top:1px solid var(--line);padding:12px 4px 2px;display:flex;align-items:center;gap:10px}.avatar{width:32px;height:32px;border-radius:50%;background:#454545;display:grid;place-items:center;font-weight:700}.profile small{display:block;color:var(--muted)}
+.main{flex:1;min-width:0;display:flex;flex-direction:column;position:relative}.topbar{height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 18px}.top-left{display:flex;align-items:center;gap:12px}.menu{display:none;background:transparent;font-size:21px}.model{background:transparent;font-weight:600;font-size:16px}.model span{color:var(--muted);font-weight:400}.topright{color:var(--muted);font-size:12px}
+.chatarea{flex:1;overflow:auto;padding:28px 18px 180px}.welcome{max-width:760px;margin:12vh auto 0;text-align:center}.welcome h1{font-size:30px;font-weight:600;letter-spacing:-.8px;margin:0 0 26px}.gradient{background:linear-gradient(90deg,#63d9ed,#8792ff,#c38aff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.suggestions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:650px;margin:0 auto}.suggestion{background:transparent;border:1px solid var(--line);border-radius:13px;padding:13px;text-align:left;color:var(--text)}.suggestion:hover{background:var(--hover)}.suggestion b{display:block;font-size:14px;font-weight:600}.suggestion small{color:var(--muted)}
+.messages{max-width:760px;margin:0 auto}.msg{display:flex;margin:22px 0;gap:12px;align-items:flex-start}.msg.user{justify-content:flex-end}.bubble{max-width:min(82%,680px);padding:12px 16px;border-radius:18px;white-space:pre-wrap;overflow-wrap:anywhere}.user .bubble{background:#303030}.assistant .bubble{padding-left:0}.msg .avatar{flex:0 0 30px;width:30px;height:30px;font-size:12px}
+.composer-wrap{position:absolute;bottom:0;left:0;right:0;padding:20px 18px 22px;background:linear-gradient(transparent,var(--bg) 22%)}.composer{max-width:780px;margin:auto;background:#303030;border:1px solid #484848;border-radius:24px;padding:10px 12px;box-shadow:0 8px 30px #0003}.composer textarea{width:100%;resize:none;max-height:160px;min-height:34px;background:transparent;border:0;outline:0;color:var(--text);padding:7px 8px}.composer-bottom{display:flex;align-items:center;justify-content:space-between;padding:2px 2px 0}.tools{display:flex;gap:5px}.toolbtn{background:transparent;color:#c4c4c4;border-radius:20px;padding:7px 10px;font-size:13px}.toolbtn:hover{background:#454545}.send{width:34px;height:34px;border-radius:50%;background:#f2f2f2;color:#111;font-size:18px;font-weight:700}.hint{text-align:center;color:#858585;font-size:11px;margin-top:9px}
+@media(max-width:700px){.sidebar{position:fixed;z-index:5;inset:0 auto 0 0;transform:translateX(-105%);box-shadow:10px 0 40px #0008}.sidebar.open{transform:translateX(0)}.menu{display:block}.topbar{padding:0 12px}.chatarea{padding:16px 14px 170px}.welcome{margin:10vh auto 0}.welcome h1{font-size:25px}.suggestions{grid-template-columns:1fr}.composer-wrap{padding:12px 10px 16px}.topright{display:none}}
+</style>
+  <link rel="manifest" href="./manifest.json">
+</head>
+<body>
+<div class="app">
+<aside class="sidebar" id="sidebar">
+ <div class="brand"><div class="logo">C</div> CHATWAVE AI</div>
+ <button class="newchat" id="newChat">＋ <span>New chat</span></button>
+ <button class="navbtn" id="explore">⌕ <span>Explore tools</span></button>
+ <div class="sectionlabel">Recent</div>
+ <div class="history" id="history"><button>No conversations yet</button></div>
+ <div class="profile"><div class="avatar">U</div><div><b>User</b><small>Free workspace</small></div></div>
+</aside>
+<main class="main">
+ <header class="topbar"><div class="top-left"><button class="menu" id="menu">☰</button><button class="model">CHATWAVE <span>AI ▾</span></button></div><div class="topright">Intelligence Beyond Conversation</div></header>
+ <section class="chatarea" id="chatarea">
+  <div class="welcome" id="welcome">
+   <h1>What can I help with <span class="gradient">today?</span></h1>
+   <div class="suggestions">
+    <button class="suggestion" data-prompt="Help me write something"><b>✎ Write anything</b><small>Messages, ideas and content</small></button>
+    <button class="suggestion" data-prompt="Explain a topic to me simply"><b>◉ Learn something</b><small>Understand topics step by step</small></button>
+    <button class="suggestion" data-prompt="Help me understand or summarize a document"><b>▤ Work with files</b><small>Read and summarize documents</small></button>
+    <button class="suggestion" data-prompt="Help me brainstorm creative ideas"><b>✧ Get creative</b><small>Explore plans and fresh ideas</small></button>
+   </div>
+  </div>
+  <div class="messages" id="messages"></div>
+ </section>
+ <div class="composer-wrap">
+  <div class="composer"><textarea id="prompt" rows="1" placeholder="Message CHATWAVE AI"></textarea>
+   <div class="composer-bottom"><div class="tools"><button class="toolbtn" id="attach">＋ Attach</button><button class="toolbtn" id="tools">⌘ Tools</button></div><button class="send" id="send" aria-label="Send">↑</button></div>
+  </div>
+  <div class="hint">CHATWAVE AI can make mistakes. Check important information.</div>
+ </div>
+</main>
+</div>
+<script>
+const promptBox=document.getElementById('prompt'),messages=document.getElementById('messages'),welcome=document.getElementById('welcome'),history=document.getElementById('history'),area=document.getElementById('chatarea');
+function addMessage(text,who){welcome.style.display='none';const row=document.createElement('div');row.className='msg '+who;if(who==='assistant'){const av=document.createElement('div');av.className='avatar';av.textContent='C';row.appendChild(av)}const bubble=document.createElement('div');bubble.className='bubble';bubble.textContent=text;row.appendChild(bubble);messages.appendChild(row);area.scrollTop=area.scrollHeight}
+function send(){const value=promptBox.value.trim();if(!value)return;addMessage(value,'user');promptBox.value='';promptBox.style.height='auto';addMessage('This is the CHATWAVE AI interface prototype. The AI connection has not been activated yet, so this preview does not generate real AI answers.','assistant');const first=value.length>28?value.slice(0,28)+'…':value;const old=history.querySelector('button');if(old&&old.textContent==='No conversations yet')old.remove();const item=document.createElement('button');item.textContent=first;history.prepend(item)}
+document.getElementById('send').onclick=send;promptBox.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});promptBox.addEventListener('input',()=>{promptBox.style.height='auto';promptBox.style.height=Math.min(promptBox.scrollHeight,160)+'px'});
+document.querySelectorAll('[data-prompt]').forEach(b=>b.onclick=()=>{promptBox.value=b.dataset.prompt;promptBox.focus()});
+document.getElementById('newChat').onclick=()=>{messages.innerHTML='';welcome.style.display='block';promptBox.value='';document.getElementById('sidebar').classList.remove('open')};
+document.getElementById('menu').onclick=()=>document.getElementById('sidebar').classList.toggle('open');
+document.getElementById('explore').onclick=()=>{promptBox.value='What tools will be available in CHATWAVE AI?';promptBox.focus()};
+document.getElementById('tools').onclick=()=>alert('Tools menu preview: Writer, Tutor, Translator, Image, Voice, Coding and Documents.');
+document.getElementById('attach').onclick=()=>alert('File attachment will be enabled when document features are integrated.');
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js").catch(() => {});
+  });
+}
+</script>
+</body></html>
