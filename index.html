@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -9,146 +10,37 @@
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./assets/chatwave-icon.svg" type="image/svg+xml">
 <script src="https://js.puter.com/v2/"></script>
-
 <style>
-:root{
---bg:#212121;
---panel:#171717;
---hover:#2b2b2b;
---text:#ececec;
---muted:#a1a1aa;
---line:#383838;
---accent:#8b9cff;
---user:#303030
-}
-:root[data-theme="light"]{
---bg:#f7f7f8;
---panel:#fff;
---hover:#ededf0;
---text:#202124;
---muted:#686b73;
---line:#dedee3;
---user:#e9e9ed
-}
+:root{--bg:#212121;--panel:#171717;--hover:#2b2b2b;--text:#ececec;--muted:#a1a1aa;--line:#383838;--accent:#8b9cff;--user:#303030}
+:root[data-theme="light"]{--bg:#f7f7f8;--panel:#fff;--hover:#ededf0;--text:#202124;--muted:#686b73;--line:#dedee3;--user:#e9e9ed}
 *{box-sizing:border-box}
-body{
-margin:0;
-background:var(--bg);
-color:var(--text);
-font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif;
-height:100dvh;
-overflow:hidden
-}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,sans-serif;height:100dvh;overflow:hidden}
 button,textarea,input,select{font:inherit}
 button{cursor:pointer;color:inherit;border:0}
 button:disabled{opacity:.5;cursor:not-allowed}
 .app{height:100dvh;display:flex}
-.sidebar{
-width:270px;
-background:var(--panel);
-display:flex;
-flex-direction:column;
-padding:12px;
-transition:transform .2s;
-flex-shrink:0;
-z-index:5
-}
-.brand{
-display:flex;
-align-items:center;
-gap:10px;
-padding:10px 8px 18px;
-font-weight:700;
-font-size:17px;
-letter-spacing:.2px
-}
-.logo{
-width:30px;
-height:30px;
-border-radius:50%;
-display:grid;
-place-items:center;
-background:linear-gradient(135deg,#35d9e8,#6176ff 55%,#b56bff);
-color:#111;
-font-weight:900
-}
-.newchat,.navbtn,.history button{
-width:100%;
-background:transparent;
-text-align:left;
-padding:11px 12px;
-border-radius:9px;
-color:var(--text);
-display:flex;
-gap:11px;
-align-items:center
-}
+.sidebar{width:270px;background:var(--panel);display:flex;flex-direction:column;padding:12px;flex-shrink:0;z-index:30;transition:transform .2s}
+.brand{display:flex;align-items:center;gap:10px;padding:10px 8px 18px;font-weight:700;font-size:17px}
+.logo{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#35d9e8,#6176ff 55%,#b56bff);color:#111;font-weight:900}
+.sidebar-head{display:flex;align-items:center;justify-content:space-between}
+.sidebar-close{display:none;background:var(--hover);width:34px;height:34px;border-radius:50%;font-size:21px}
+.newchat,.navbtn,.history button{width:100%;background:transparent;text-align:left;padding:11px 12px;border-radius:9px;color:var(--text);display:flex;gap:11px;align-items:center}
 .newchat{border:1px solid var(--line);margin-bottom:8px}
 .newchat:hover,.navbtn:hover,.history button:hover{background:var(--hover)}
 .navbtn{font-size:14px}
 .sectionlabel{font-size:12px;color:var(--muted);padding:12px 10px 6px}
 .history{overflow:auto;flex:1;min-height:70px}
-.history button{
-font-size:13px;
-white-space:nowrap;
-overflow:hidden;
-text-overflow:ellipsis;
-display:block;
-margin:2px 0
-}
+.history button{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;margin:2px 0}
 .history button.active{background:var(--hover)}
-.profile{
-border-top:1px solid var(--line);
-padding:12px 4px 2px;
-display:flex;
-align-items:center;
-gap:10px
-}
-.avatar{
-width:34px;
-height:34px;
-border-radius:50%;
-background:#454545;
-display:grid;
-place-items:center;
-font-weight:700;
-color:#fff;
-flex-shrink:0
-}
+.profile{border-top:1px solid var(--line);padding:12px 4px 2px;display:flex;align-items:center;gap:10px}
+.avatar{width:34px;height:34px;border-radius:50%;background:#454545;display:grid;place-items:center;font-weight:700;color:#fff;flex-shrink:0}
 .profile-info{min-width:0;flex:1}
-.profile-info b,.profile-info small{
-display:block;
-overflow:hidden;
-text-overflow:ellipsis;
-white-space:nowrap
-}
+.profile-info b,.profile-info small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .profile-info small{color:var(--muted);font-size:12px}
-.profile-open{
-background:transparent;
-display:flex;
-align-items:center;
-gap:10px;
-text-align:left;
-width:100%;
-border-radius:10px;
-padding:7px
-}
+.profile-open{background:transparent;display:flex;align-items:center;gap:10px;text-align:left;width:100%;border-radius:10px;padding:7px}
 .profile-open:hover{background:var(--hover)}
-.main{
-flex:1;
-min-width:0;
-display:flex;
-flex-direction:column;
-position:relative
-}
-.topbar{
-height:58px;
-display:flex;
-align-items:center;
-justify-content:space-between;
-padding:0 18px;
-border-bottom:1px solid transparent
-}
+.main{flex:1;min-width:0;display:flex;flex-direction:column;position:relative}
+.topbar{height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 18px}
 .top-left{display:flex;align-items:center;gap:12px}
 .menu{display:none;background:transparent;font-size:21px}
 .model{background:transparent;font-weight:600;font-size:16px}
@@ -156,196 +48,57 @@ border-bottom:1px solid transparent
 .topright{color:var(--muted);font-size:12px}
 .chatarea{flex:1;overflow:auto;padding:28px 18px 180px}
 .welcome{max-width:760px;margin:12vh auto 0;text-align:center}
-.welcome h1{
-font-size:30px;
-font-weight:600;
-letter-spacing:-.8px;
-margin:0 0 26px
-}
-.gradient{
-background:linear-gradient(90deg,#63d9ed,#8792ff,#c38aff);
--webkit-background-clip:text;
-background-clip:text;
-color:transparent
-}
-.suggestions{
-display:grid;
-grid-template-columns:repeat(2,minmax(0,1fr));
-gap:10px;
-max-width:650px;
-margin:0 auto
-}
-.suggestion{
-background:transparent;
-border:1px solid var(--line);
-border-radius:13px;
-padding:13px;
-text-align:left;
-color:var(--text)
-}
+.welcome h1{font-size:30px;font-weight:600;letter-spacing:-.8px;margin:0 0 26px}
+.gradient{background:linear-gradient(90deg,#63d9ed,#8792ff,#c38aff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.suggestions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:650px;margin:auto}
+.suggestion{background:transparent;border:1px solid var(--line);border-radius:13px;padding:13px;text-align:left;color:var(--text)}
 .suggestion:hover{background:var(--hover)}
-.suggestion b{display:block;font-size:14px;font-weight:600}
+.suggestion b{display:block;font-size:14px}
 .suggestion small{color:var(--muted)}
-.messages{max-width:760px;margin:0 auto}
+.messages{max-width:760px;margin:auto}
 .msg{display:flex;margin:22px 0;gap:12px;align-items:flex-start}
 .msg.user{justify-content:flex-end}
-.bubble{
-max-width:min(82%,680px);
-padding:12px 16px;
-border-radius:18px;
-white-space:pre-wrap;
-overflow-wrap:anywhere
-}
+.bubble{max-width:min(85%,680px);padding:12px 16px;border-radius:18px;white-space:pre-wrap;overflow-wrap:anywhere}
 .user .bubble{background:var(--user)}
 .assistant .bubble{padding-left:0}
 .msg .avatar{width:30px;height:30px;font-size:12px}
-.composer-wrap{
-position:absolute;
-bottom:0;
-left:0;
-right:0;
-padding:20px 18px 22px;
-background:linear-gradient(transparent,var(--bg) 22%)
-}
-.composer{
-max-width:780px;
-margin:auto;
-background:var(--user);
-border:1px solid var(--line);
-border-radius:24px;
-padding:10px 12px;
-box-shadow:0 8px 30px #0003
-}
-.composer textarea{
-width:100%;
-resize:none;
-max-height:160px;
-min-height:34px;
-background:transparent;
-border:0;
-outline:0;
-color:var(--text);
-padding:7px 8px
-}
-.composer-bottom{
-display:flex;
-align-items:center;
-justify-content:space-between;
-padding:2px 2px 0
-}
-.tools{display:flex;gap:5px}
-.toolbtn{
-background:transparent;
-color:var(--muted);
-border-radius:20px;
-padding:7px 10px;
-font-size:13px
-}
-.toolbtn:hover{background:var(--hover)}
-.send{
-width:34px;
-height:34px;
-border-radius:50%;
-background:#f2f2f2;
-color:#111;
-font-size:18px;
-font-weight:700
-}
+.bubble img.generated{display:block;width:100%;max-width:520px;border-radius:14px;margin-top:12px}
+.download-image{display:inline-block;color:var(--accent);margin-top:8px;font-size:13px}
+.file-chip{display:inline-flex;align-items:center;gap:7px;padding:7px 10px;margin:5px 5px 5px 0;background:var(--hover);border:1px solid var(--line);border-radius:10px;font-size:12px;max-width:100%;overflow-wrap:anywhere}
+.composer-wrap{position:absolute;bottom:0;left:0;right:0;padding:20px 18px 22px;background:linear-gradient(transparent,var(--bg) 22%)}
+.composer{max-width:780px;margin:auto;background:var(--user);border:1px solid var(--line);border-radius:24px;padding:10px 12px;box-shadow:0 8px 30px #0003}
+.composer textarea{width:100%;resize:none;max-height:160px;min-height:34px;background:transparent;border:0;outline:0;color:var(--text);padding:7px 8px}
+.composer-bottom{display:flex;align-items:center;justify-content:space-between;padding:2px}
+.tools{display:flex;gap:5px;flex-wrap:wrap}
+.toolbtn{background:transparent;color:var(--muted);border-radius:20px;padding:7px 10px;font-size:13px}
+.toolbtn:hover,.toolbtn.active{background:var(--hover);color:var(--text)}
+.send{width:34px;height:34px;border-radius:50%;background:#f2f2f2;color:#111;font-size:18px;font-weight:700}
 .hint{text-align:center;color:var(--muted);font-size:11px;margin-top:9px}
 .typing{color:var(--muted);font-size:13px}
 .status{font-size:11px;color:var(--muted);padding:5px 8px;min-height:22px}
-.overlay{
-position:fixed;
-inset:0;
-background:#0009;
-z-index:20;
-display:none;
-align-items:center;
-justify-content:center;
-padding:16px
-}
+#fileInput{display:none}
+#attachmentPreview{max-width:780px;margin:0 auto 5px}
+.overlay{position:fixed;inset:0;background:#0009;z-index:50;display:none;align-items:center;justify-content:center;padding:16px}
 .overlay.show{display:flex}
-.dialog{
-width:min(520px,100%);
-max-height:min(86dvh,760px);
-overflow:auto;
-background:var(--panel);
-border:1px solid var(--line);
-border-radius:18px;
-padding:20px;
-box-shadow:0 20px 70px #0008
-}
-.dialog-head{
-display:flex;
-align-items:center;
-justify-content:space-between;
-gap:12px;
-margin-bottom:14px
-}
+.dialog{width:min(520px,100%);max-height:86dvh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 20px 70px #0008}
+.dialog-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
 .dialog h2{font-size:19px;margin:0}
-.close{
-background:var(--hover);
-border-radius:50%;
-width:34px;
-height:34px;
-font-size:19px
-}
+.close{background:var(--hover);border-radius:50%;width:34px;height:34px;font-size:19px}
 .dialog p{color:var(--muted);font-size:13px}
-.action{
-background:var(--hover);
-border:1px solid var(--line);
-border-radius:10px;
-padding:10px 13px;
-text-align:left;
-width:100%;
-margin:5px 0
-}
-.action.primary{
-background:#e9e9f5;
-color:#171717;
-border-color:transparent;
-font-weight:650
-}
+.action{background:var(--hover);border:1px solid var(--line);border-radius:10px;padding:10px 13px;text-align:left;width:100%;margin:5px 0}
+.action.primary{background:#e9e9f5;color:#171717;border-color:transparent;font-weight:650}
 .action.danger{color:#ff8585}
-.field{display:block;margin:14px 0}
-.field span{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
-.field input,.field select{
-width:100%;
-background:var(--bg);
-color:var(--text);
-border:1px solid var(--line);
-border-radius:9px;
-padding:11px;
-outline:none
-}
-.rowline{
-display:flex;
-align-items:center;
-justify-content:space-between;
-gap:12px;
-padding:12px 0;
-border-bottom:1px solid var(--line)
-}
+.rowline{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
 .rowline:last-child{border:0}
 .rowline small{display:block;color:var(--muted)}
-.account-card{
-display:flex;
-align-items:center;
-gap:12px;
-padding:12px;
-background:var(--hover);
-border-radius:12px;
-margin-bottom:12px
-}
+.account-card{display:flex;align-items:center;gap:12px;padding:12px;background:var(--hover);border-radius:12px;margin-bottom:12px}
 .empty-note{color:var(--muted);font-size:13px;padding:12px 8px}
+.mobile-scrim{display:none}
 @media(max-width:700px){
-.sidebar{
-position:fixed;
-inset:0 auto 0 0;
-transform:translateX(-105%);
-box-shadow:10px 0 40px #0008
-}
+.sidebar{position:fixed;inset:0 auto 0 0;transform:translateX(-105%);width:min(300px,85vw);box-shadow:10px 0 40px #0008}
 .sidebar.open{transform:translateX(0)}
+.sidebar-close{display:block}
+.mobile-scrim.show{display:block;position:fixed;inset:0;background:#0009;z-index:25}
 .menu{display:block}
 .topbar{padding:0 12px}
 .chatarea{padding:16px 14px 170px}
@@ -357,44 +110,28 @@ box-shadow:10px 0 40px #0008
 }
 </style>
 </head>
-
 <body>
 <div class="app">
-
 <aside class="sidebar" id="sidebar">
-
-<div class="brand">
-<div class="logo">C</div>
-CHATWAVE AI
+<div class="sidebar-head">
+<div class="brand"><div class="logo">C</div>CHATWAVE AI</div>
+<button class="sidebar-close" id="sidebarClose" aria-label="Close sidebar">×</button>
 </div>
-
 <button class="newchat" id="newChat">＋ <span>New chat</span></button>
 <button class="navbtn" id="explore">⌕ <span>Explore tools</span></button>
-
 <div class="sectionlabel">Recent conversations</div>
-<div class="history" id="history">
-<div class="empty-note">Sign in to sync your chats.</div>
-</div>
-
-<div class="status" id="syncStatus">
-Not signed in · chats are not synced
-</div>
-
+<div class="history" id="history"><div class="empty-note">Loading conversations…</div></div>
+<div class="status" id="syncStatus">Checking account…</div>
 <div class="profile">
 <button class="profile-open" id="profileButton">
 <div class="avatar" id="sideAvatar">U</div>
-<div class="profile-info">
-<b id="sideName">Guest</b>
-<small id="sideSub">Sign in to sync chats</small>
-</div>
+<div class="profile-info"><b id="sideName">Guest</b><small id="sideSub">Sign in to sync chats</small></div>
 <span>⋯</span>
 </button>
 </div>
-
 </aside>
-
+<div class="mobile-scrim" id="mobileScrim"></div>
 <main class="main">
-
 <header class="topbar">
 <div class="top-left">
 <button class="menu" id="menu">☰</button>
@@ -402,42 +139,26 @@ Not signed in · chats are not synced
 </div>
 <div class="topright">Intelligence Beyond Conversation</div>
 </header>
-
 <section class="chatarea" id="chatarea">
-
 <div class="welcome" id="welcome">
 <h1>What can I help with <span class="gradient">today?</span></h1>
-
 <div class="suggestions">
-<button class="suggestion" data-prompt="Help me write something">
-<b>✎ Write anything</b>
-<small>Messages, ideas and content</small>
-</button>
-<button class="suggestion" data-prompt="Explain a topic to me simply">
-<b>◉ Learn something</b>
-<small>Understand topics step by step</small>
-</button>
-<button class="suggestion" data-prompt="Help me understand or summarize a document">
-<b>▤ Work with files</b>
-<small>Read and summarize documents</small>
-</button>
-<button class="suggestion" data-prompt="Help me brainstorm creative ideas">
-<b>✧ Get creative</b>
-<small>Explore plans and fresh ideas</small>
-</button>
+<button class="suggestion" data-prompt="Help me write something"><b>✎ Write anything</b><small>Messages, ideas and content</small></button>
+<button class="suggestion" data-prompt="Explain a topic to me simply"><b>◉ Learn something</b><small>Understand topics step by step</small></button>
+<button class="suggestion" data-prompt="Help me understand or summarize a document"><b>▤ Work with files</b><small>Read and summarize documents</small></button>
+<button class="suggestion" data-prompt="Help me brainstorm creative ideas"><b>✧ Get creative</b><small>Explore plans and fresh ideas</small></button>
 </div>
 </div>
-
 <div class="messages" id="messages"></div>
 </section>
-
 <div class="composer-wrap">
+<div id="attachmentPreview"></div>
 <div class="composer">
 <textarea id="prompt" rows="1" placeholder="Message CHATWAVE AI"></textarea>
-
 <div class="composer-bottom">
 <div class="tools">
 <button class="toolbtn" id="attach">＋ Attach</button>
+<button class="toolbtn" id="imageMode">✧ Create image</button>
 <button class="toolbtn" id="tools">⌘ Tools</button>
 </div>
 <button class="send" id="send" aria-label="Send">↑</button>
@@ -445,817 +166,311 @@ Not signed in · chats are not synced
 </div>
 <div class="hint">CHATWAVE AI can make mistakes. Check important information.</div>
 </div>
-
 </main>
 </div>
-
-<!-- ACCOUNT WINDOW -->
-<div class="overlay" id="accountOverlay">
-<div class="dialog">
-<div class="dialog-head">
-<h2>Account</h2>
-<button class="close" data-close="accountOverlay">×</button>
-</div>
-
-<div id="signedOutPanel">
-<p>Sign in with Puter to save your CHATWAVE AI conversations and access them on your other devices.</p>
-<button class="action primary" id="signInButton">Continue with Puter</button>
-<p>CHATWAVE AI uses Puter authentication. It does not create a separate CHATWAVE password.</p>
-</div>
-
+<input type="file" id="fileInput" multiple accept="image/*,.pdf,.txt,.doc,.docx,.csv,.xlsx,.pptx">
+<!-- ACCOUNT -->
+<div class="overlay" id="accountOverlay"><div class="dialog">
+<div class="dialog-head"><h2>Account</h2><button class="close" data-close="accountOverlay">×</button></div>
+<div id="signedOutPanel"><p>Sign in with Puter to save your conversations and access them on other devices.</p><button class="action primary" id="signInButton">Continue with Puter</button><p>CHATWAVE AI does not create a separate CHATWAVE password.</p></div>
 <div id="signedInPanel" hidden>
-<div class="account-card">
-<div class="avatar" id="accountAvatar">U</div>
-<div>
-<b id="accountName">Puter user</b>
-<div id="accountEmail" style="font-size:12px;color:var(--muted)">Puter account</div>
-</div>
-</div>
-
-<button class="action" id="openProfile">Profile settings</button>
-<button class="action" id="openSettings">Settings</button>
-<button class="action" id="syncNow">Sync conversations now</button>
-<button class="action danger" id="signOutButton">Sign out</button>
-</div>
-</div>
-</div>
-
-<!-- PROFILE WINDOW -->
-<div class="overlay" id="profileOverlay">
-<div class="dialog">
-<div class="dialog-head">
-<h2>Profile</h2>
-<button class="close" data-close="profileOverlay">×</button>
-</div>
-
-<div class="account-card">
-<div class="avatar" id="profileAvatar">U</div>
-<div>
-<b id="profileUsername">Puter user</b>
-<div style="font-size:12px;color:var(--muted)">Puter account profile</div>
-</div>
-</div>
-
-<p>Your sign-in identity is managed by Puter. You can change your Puter profile from your Puter account settings.</p>
-<button class="action" id="puterProfileButton">Open Puter account</button>
-<p>CHATWAVE AI does not store or ask for your Puter password.</p>
-</div>
-</div>
-
-<!-- SETTINGS WINDOW -->
-<div class="overlay" id="settingsOverlay">
-<div class="dialog">
-<div class="dialog-head">
-<h2>Settings</h2>
-<button class="close" data-close="settingsOverlay">×</button>
-</div>
-
-<div class="rowline">
-<div>
-<b>Appearance</b>
-<small>Choose how CHATWAVE AI looks</small>
-</div>
-<select id="themeSelect" aria-label="Appearance">
-<option value="dark">Dark</option>
-<option value="light">Light</option>
-<option value="system">System</option>
-</select>
-</div>
-
-<div class="rowline">
-<div>
-<b>Conversation sync</b>
-<small>Save chats to your signed-in Puter account</small>
-</div>
-<span id="syncSettingState">Off</span>
-</div>
-
-<div class="rowline">
-<div>
-<b>Chat history</b>
-<small>Restore conversations from cloud storage</small>
-</div>
-<button class="action" style="width:auto" id="restoreButton">Restore</button>
-</div>
-
-<div class="rowline">
-<div>
-<b>Privacy</b>
-<small>Chats are stored in your own Puter app data</small>
-</div>
-<span>Cloud</span>
-</div>
-
-<p>Cloud storage is provided by Puter and follows its storage limits and User-Pays model. Keep important conversations backed up separately.</p>
+<div class="account-card"><div class="avatar" id="accountAvatar">U</div><div><b id="accountName">Puter user</b><div id="accountEmail" style="font-size:12px;color:var(--muted)">Puter account</div></div></div>
+<button class="action" id="openProfile">Profile settings</button><button class="action" id="openSettings">Settings</button><button class="action" id="syncNow">Sync conversations now</button><button class="action danger" id="signOutButton">Sign out</button>
+</div></div></div>
+<!-- PROFILE -->
+<div class="overlay" id="profileOverlay"><div class="dialog">
+<div class="dialog-head"><h2>Profile</h2><button class="close" data-close="profileOverlay">×</button></div>
+<div class="account-card"><div class="avatar" id="profileAvatar">U</div><div><b id="profileUsername">Puter user</b><div style="font-size:12px;color:var(--muted)">Puter account profile</div></div></div>
+<p>Your sign-in identity is managed by Puter. You can change your Puter profile from your Puter account settings.</p><button class="action" id="puterProfileButton">Open Puter account</button>
+</div></div>
+<!-- SETTINGS -->
+<div class="overlay" id="settingsOverlay"><div class="dialog">
+<div class="dialog-head"><h2>Settings</h2><button class="close" data-close="settingsOverlay">×</button></div>
+<div class="rowline"><div><b>Appearance</b><small>Choose how CHATWAVE AI looks</small></div><select id="themeSelect"><option value="dark">Dark</option><option value="light">Light</option><option value="system">System</option></select></div>
+<div class="rowline"><div><b>Conversation sync</b><small>Save chats to your Puter account</small></div><span id="syncSettingState">Off</span></div>
+<div class="rowline"><div><b>Chat history</b><small>Restore conversations from cloud</small></div><button class="action" style="width:auto" id="restoreButton">Restore</button></div>
+<p>Cloud storage and AI use follow Puter's limits and User-Pays model. Usage may not be unlimited or free.</p>
 <button class="action" id="aboutButton">About CHATWAVE AI</button>
-</div>
-</div>
-
-<!-- ABOUT WINDOW -->
-<div class="overlay" id="aboutOverlay">
-<div class="dialog">
-<div class="dialog-head">
-<h2>About CHATWAVE AI</h2>
-<button class="close" data-close="aboutOverlay">×</button>
-</div>
-<p><b>CHATWAVE AI</b><br>Intelligence Beyond Conversation.</p>
-<p>AI responses are powered by Puter. Conversation sync uses the signed-in user's Puter cloud key-value storage.</p>
-</div>
-</div>
-
+</div></div>
+<!-- ABOUT -->
+<div class="overlay" id="aboutOverlay"><div class="dialog">
+<div class="dialog-head"><h2>About CHATWAVE AI</h2><button class="close" data-close="aboutOverlay">×</button></div>
+<p><b>CHATWAVE AI</b><br>Intelligence Beyond Conversation.</p><p>AI responses, file processing, image generation and cloud sync use Puter services.</p>
+</div></div>
 <script>
-const $ = id => document.getElementById(id);
+const $=id=>document.getElementById(id);
+const promptBox=$("prompt"),messages=$("messages"),welcome=$("welcome"),historyBox=$("history"),area=$("chatarea"),sendButton=$("send");
+const INDEX_KEY="chatwave:conversation-index:v1",CHAT_PREFIX="chatwave:conversation:",SETTINGS_KEY="chatwave:settings:v1";
+let chatHistory=[],chats=[],currentChatId=null,isSending=false,currentUser=null,saveQueue=Promise.resolve(),selectedFiles=[],imageMode=false;
 
-const promptBox=$("prompt");
-const messages=$("messages");
-const welcome=$("welcome");
-const historyBox=$("history");
-const area=$("chatarea");
-const sendButton=$("send");
+function makeId(){return crypto.randomUUID?crypto.randomUUID():"cw-"+Date.now()+"-"+Math.random().toString(36).slice(2)}
+function setStatus(t){$("syncStatus").textContent=t}
+function isSignedIn(){try{return !!(window.puter?.auth&&puter.auth.isSignedIn())}catch(e){return false}}
+function openOverlay(id){$(id).classList.add("show")}
+function closeOverlay(id){$(id).classList.remove("show")}
+document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>closeOverlay(b.dataset.close));
+document.querySelectorAll(".overlay").forEach(o=>o.onclick=e=>{if(e.target===o)o.classList.remove("show")});
 
-const INDEX_KEY="chatwave:conversation-index:v1";
-const CHAT_PREFIX="chatwave:conversation:";
-const SETTINGS_KEY="chatwave:settings:v1";
-
-let chatHistory=[];
-let chats=[];
-let currentChatId=null;
-let isSending=false;
-let currentUser=null;
-let currentProfile=null;
-let saveQueue=Promise.resolve();
-
-function makeId(){
-return crypto.randomUUID
-?crypto.randomUUID()
-:"cw-"+Date.now()+"-"+Math.random().toString(36).slice(2);
-}
-
-function setStatus(text){
-$("syncStatus").textContent=text;
-}
-
-function openOverlay(id){
-$(id).classList.add("show");
-}
-
-function closeOverlay(id){
-$(id).classList.remove("show");
-}
-
-document.querySelectorAll("[data-close]").forEach(button=>{
-button.addEventListener("click",()=>{
-closeOverlay(button.dataset.close);
-});
-});
-
-document.querySelectorAll(".overlay").forEach(overlay=>{
-overlay.addEventListener("click",event=>{
-if(event.target===overlay)overlay.classList.remove("show");
-});
-});
+function closeSidebar(){$("sidebar").classList.remove("open");$("mobileScrim").classList.remove("show")}
+$("menu").onclick=()=>{$("sidebar").classList.add("open");$("mobileScrim").classList.add("show")};
+$("sidebarClose").onclick=closeSidebar;
+$("mobileScrim").onclick=closeSidebar;
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSidebar()});
 
 function applyTheme(theme){
 let chosen=theme;
-
-if(theme==="system"){
-chosen=matchMedia("(prefers-color-scheme: light)").matches
-?"light":"dark";
-}
-
+if(theme==="system")chosen=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";
 document.documentElement.dataset.theme=chosen;
 $("themeSelect").value=theme;
 }
-
 async function loadSettings(){
-let settings={theme:"dark"};
-
-try{
-if(isSignedIn()){
-settings=Object.assign(
-settings,
-await puter.kv.get(SETTINGS_KEY)||{}
-);
-}
-}catch(error){
-console.warn("Could not load cloud settings",error);
-}
-
-const local=localStorage.getItem("cw-theme");
-
-if(local&&!isSignedIn()){
-settings.theme=local;
-}
-
+let settings={theme:localStorage.getItem("cw-theme")||"dark"};
+if(isSignedIn()){try{settings={...settings,...(await puter.kv.get(SETTINGS_KEY)||{})}}catch(e){}}
 applyTheme(settings.theme||"dark");
 }
-
 async function saveSettings(){
 const theme=$("themeSelect").value;
-
-localStorage.setItem("cw-theme",theme);
-applyTheme(theme);
-
-if(isSignedIn()){
-try{
-const old=await puter.kv.get(SETTINGS_KEY)||{};
-await puter.kv.set(SETTINGS_KEY,{...old,theme});
-}catch(error){
-setStatus("Theme changed locally; cloud settings could not save.");
+localStorage.setItem("cw-theme",theme);applyTheme(theme);
+if(isSignedIn()){try{const old=await puter.kv.get(SETTINGS_KEY)||{};await puter.kv.set(SETTINGS_KEY,{...old,theme})}catch(e){setStatus("Theme saved on this device only.")}}
 }
-}
-}
-
-$("themeSelect").addEventListener("change",saveSettings);
-
-function isSignedIn(){
-return !!(
-window.puter &&
-puter.auth &&
-puter.auth.isSignedIn()
-);
-}
+$("themeSelect").onchange=saveSettings;
 
 function renderAccount(){
-const signed=!!currentUser;
-
-$("signedOutPanel").hidden=signed;
-$("signedInPanel").hidden=!signed;
-
-const name=currentUser?.username||
-currentUser?.name||
-"Puter user";
-
-const initial=(name[0]||"U").toUpperCase();
-
-$("sideName").textContent=signed?name:"Guest";
-$("sideSub").textContent=signed
-?"Puter account · Cloud sync"
-:"Sign in to sync chats";
-
-$("sideAvatar").textContent=initial;
-$("accountName").textContent=name;
-$("accountEmail").textContent=currentUser?.email||
-"Signed in with Puter";
-
-$("accountAvatar").textContent=initial;
-$("profileUsername").textContent=name;
-$("profileAvatar").textContent=initial;
-
-$("syncSettingState").textContent=signed
-?"On"
-:"Sign in required";
-
-if(signed){
-setStatus("Signed in · Cloud sync ready");
-}else{
-setStatus("Not signed in · chats stay on this device only");
+const signed=!!currentUser,name=currentUser?.username||currentUser?.name||"Puter user",initial=(name[0]||"U").toUpperCase();
+$("signedOutPanel").hidden=signed;$("signedInPanel").hidden=!signed;
+$("sideName").textContent=signed?name:"Guest";$("sideSub").textContent=signed?"Puter account · Cloud sync":"Sign in to sync chats";
+$("sideAvatar").textContent=initial;$("accountName").textContent=name;$("accountEmail").textContent=currentUser?.email||"Signed in with Puter";
+$("accountAvatar").textContent=initial;$("profileUsername").textContent=name;$("profileAvatar").textContent=initial;
+$("syncSettingState").textContent=signed?"On":"Sign in required";
+setStatus(signed?"Puter account connected":"Not signed in · chats are not synced");
 }
-}
-
 async function refreshAccount(){
-if(!window.puter?.auth){
-renderAccount();
-return;
-}
-
-try{
-if(puter.auth.isSignedIn()){
-currentUser=await puter.auth.getUser();
-
-try{
-currentProfile=await puter.auth.getProfile();
-}catch(error){
-currentProfile=null;
-}
-
-}else{
-currentUser=null;
-currentProfile=null;
-}
-}catch(error){
-console.warn("Account status unavailable",error);
-currentUser=null;
-}
-
+try{currentUser=isSignedIn()?await puter.auth.getUser():null}catch(e){currentUser=null}
 renderAccount();
 }
-
 async function signIn(){
-if(!window.puter?.auth){
-alert("Puter is still loading. Please try again.");
-return;
+try{await puter.auth.signIn();await refreshAccount();if(currentUser){await restoreCloudChats();await loadSettings();closeOverlay("accountOverlay")}}
+catch(e){alert("Sign-in failed: "+(e.message||"Please try again."))}
 }
-
-try{
-await puter.auth.signIn();
-await refreshAccount();
-
-if(currentUser){
-await restoreCloudChats();
-await loadSettings();
-closeOverlay("accountOverlay");
-}
-}catch(error){
-alert(
-"Sign-in was not completed: "+
-(error?.message||"Please try again.")
-);
-}
-}
-
 async function signOut(){
-if(!confirm(
-"Sign out of Puter? Your cloud conversations will remain in your Puter account, but syncing will stop on this device."
-))return;
-
-try{
-await puter.auth.signOut();
-
-currentUser=null;
-currentProfile=null;
-
-renderAccount();
-renderHistory();
-closeOverlay("accountOverlay");
-
-}catch(error){
-alert("Could not sign out: "+(error?.message||"Please try again."));
+if(!confirm("Sign out of Puter? Your cloud conversations will remain in your account."))return;
+try{await puter.auth.signOut();currentUser=null;chats=[];renderAccount();renderHistory();closeOverlay("accountOverlay")}
+catch(e){alert("Could not sign out: "+(e.message||"Please try again."))}
 }
-}
-
-$("signInButton").onclick=signIn;
-$("signOutButton").onclick=signOut;
-
-$("profileButton").onclick=()=>{
-refreshAccount();
-openOverlay("accountOverlay");
-};
-
-$("openProfile").onclick=()=>{
-closeOverlay("accountOverlay");
-openOverlay("profileOverlay");
-};
-
-$("openSettings").onclick=()=>{
-closeOverlay("accountOverlay");
-openOverlay("settingsOverlay");
-};
-
-$("puterProfileButton").onclick=()=>{
-window.open("https://puter.com/","_blank","noopener");
-};
-
-$("aboutButton").onclick=()=>{
-closeOverlay("settingsOverlay");
-openOverlay("aboutOverlay");
-};
+$("signInButton").onclick=signIn;$("signOutButton").onclick=signOut;
+$("profileButton").onclick=async()=>{await refreshAccount();openOverlay("accountOverlay")};
+$("openProfile").onclick=()=>{closeOverlay("accountOverlay");openOverlay("profileOverlay")};
+$("openSettings").onclick=()=>{closeOverlay("accountOverlay");openOverlay("settingsOverlay")};
+$("puterProfileButton").onclick=()=>window.open("https://puter.com/","_blank","noopener");
+$("aboutButton").onclick=()=>{closeOverlay("settingsOverlay");openOverlay("aboutOverlay")};
 
 function addMessage(text,who){
 welcome.style.display="none";
-
-const row=document.createElement("div");
-row.className="msg "+who;
-
-if(who==="assistant"){
-const avatar=document.createElement("div");
-avatar.className="avatar";
-avatar.textContent="C";
-row.appendChild(avatar);
+const row=document.createElement("div");row.className="msg "+who;
+if(who==="assistant"){const a=document.createElement("div");a.className="avatar";a.textContent="C";row.appendChild(a)}
+const bubble=document.createElement("div");bubble.className="bubble";bubble.textContent=text;
+row.appendChild(bubble);messages.appendChild(row);area.scrollTop=area.scrollHeight;return bubble;
 }
-
-const bubble=document.createElement("div");
-bubble.className="bubble";
-bubble.textContent=text;
-
-row.appendChild(bubble);
-messages.appendChild(row);
-
-area.scrollTop=area.scrollHeight;
-
-return bubble;
+function addImageMessage(image){
+welcome.style.display="none";
+const row=document.createElement("div");row.className="msg assistant";
+const avatar=document.createElement("div");avatar.className="avatar";avatar.textContent="C";
+const bubble=document.createElement("div");bubble.className="bubble";
+const img=document.createElement("img");img.className="generated";img.alt="AI generated image";img.src=image.src;
+const link=document.createElement("a");link.className="download-image";link.href=image.src;link.download="CHATWAVE-AI-image.png";link.target="_blank";link.rel="noopener";link.textContent="Open / save generated image";
+bubble.textContent="Your image is ready.";bubble.appendChild(img);bubble.appendChild(link);
+row.append(avatar,bubble);messages.appendChild(row);area.scrollTop=area.scrollHeight;
 }
-
 function getResponseText(result){
-const content=result?.message?.content;
-
-if(typeof content==="string"){
-return content.trim();
+const c=result?.message?.content;
+if(typeof c==="string")return c.trim();
+if(Array.isArray(c))return c.map(x=>typeof x==="string"?x:x?.text||"").join("").trim();
+return typeof result?.text==="string"?result.text.trim():"";
 }
-
-if(Array.isArray(content)){
-return content.map(item=>{
-if(typeof item==="string")return item;
-return item?.text||"";
-}).join("").trim();
-}
-
-if(typeof result?.text==="string"){
-return result.text.trim();
-}
-
-return "";
-}
-
-function makeTitle(text){
-const clean=String(text||"New chat")
-.replace(/\s+/g," ")
-.trim();
-
-return clean.length>42
-?clean.slice(0,42)+"…"
-:clean||"New chat";
-}
+function makeTitle(text){const s=String(text||"New chat").replace(/\s+/g," ").trim();return s.length>42?s.slice(0,42)+"…":s||"New chat"}
 
 function renderHistory(){
 historyBox.innerHTML="";
-
-if(!chats.length){
-const note=document.createElement("div");
-note.className="empty-note";
-note.textContent=currentUser
-?"No saved conversations yet."
-:"Sign in to sync your chats.";
-
-historyBox.appendChild(note);
-return;
-}
-
-chats.slice()
-.sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0))
-.forEach(chat=>{
-const button=document.createElement("button");
-
-button.textContent=chat.title||"New chat";
-button.classList.toggle("active",chat.id===currentChatId);
-
-button.onclick=()=>openChat(chat.id);
-
-historyBox.appendChild(button);
+if(!chats.length){const n=document.createElement("div");n.className="empty-note";n.textContent=currentUser?"No saved conversations yet.":"Sign in to sync your chats.";historyBox.appendChild(n);return}
+chats.slice().sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)).forEach(chat=>{
+const b=document.createElement("button");b.textContent=chat.title||"New chat";b.classList.toggle("active",chat.id===currentChatId);b.onclick=()=>openChat(chat.id);historyBox.appendChild(b);
 });
 }
-
 function renderConversation(){
 messages.innerHTML="";
-
-if(!chatHistory.length){
-welcome.style.display="block";
-return;
-}
-
+if(!chatHistory.length){welcome.style.display="block";return}
 welcome.style.display="none";
-
-chatHistory.forEach(message=>{
-addMessage(
-message.content,
-message.role==="assistant"?"assistant":"user"
-);
+chatHistory.forEach(m=>{
+const bubble=addMessage(m.content||"","user");
+if(m.role==="assistant"){bubble.parentElement.className="msg assistant";const avatar=document.createElement("div");avatar.className="avatar";avatar.textContent="C";bubble.parentElement.prepend(avatar)}
+if(m.attachments?.length){m.attachments.forEach(f=>{const chip=document.createElement("span");chip.className="file-chip";chip.textContent="📎 "+f.name;bubble.appendChild(chip)})}
 });
 }
-
 function startNewChat(){
 if(isSending)return;
-
-currentChatId=null;
-chatHistory=[];
-messages.innerHTML="";
-welcome.style.display="block";
-
-promptBox.value="";
-promptBox.style.height="auto";
-
-renderHistory();
-
-$("sidebar").classList.remove("open");
+currentChatId=null;chatHistory=[];messages.innerHTML="";welcome.style.display="block";promptBox.value="";promptBox.style.height="auto";renderHistory();closeSidebar();
 }
-
 $("newChat").onclick=startNewChat;
 
 async function openChat(id){
-const chat=chats.find(item=>item.id===id);
-
-if(!chat)return;
-
+const chat=chats.find(x=>x.id===id);if(!chat)return;
 currentChatId=id;
-
-if(chat.messages){
-chatHistory=chat.messages.slice();
-}else if(isSignedIn()){
-try{
-const saved=await puter.kv.get(CHAT_PREFIX+id);
-chatHistory=saved?.messages||[];
-}catch(error){
-alert("Could not load this conversation from cloud storage.");
-return;
+try{const saved=await puter.kv.get(CHAT_PREFIX+id);chatHistory=saved?.messages||chat.messages||[]}
+catch(e){alert("Could not load this conversation.");return}
+renderConversation();renderHistory();closeSidebar();
 }
-}else{
-chatHistory=[];
-}
-
-renderConversation();
-renderHistory();
-
-$("sidebar").classList.remove("open");
-}
-
 async function saveCurrentChat(){
-if(!isSignedIn())return false;
-if(!chatHistory.length)return false;
-
-if(!currentChatId){
-currentChatId=makeId();
-}
-
-const firstUser=chatHistory.find(
-message=>message.role==="user"
-)?.content||"New chat";
-
-const record={
-id:currentChatId,
-title:makeTitle(firstUser),
-updatedAt:Date.now(),
-messages:chatHistory.slice()
-};
-
-saveQueue=saveQueue.then(async()=>{
-await puter.kv.set(
-CHAT_PREFIX+record.id,
-record
-);
-
+if(!isSignedIn()||!chatHistory.length)return false;
+if(!currentChatId)currentChatId=makeId();
+const first=chatHistory.find(m=>m.role==="user")?.content||"New chat";
+const record={id:currentChatId,title:makeTitle(first),updatedAt:Date.now(),messages:chatHistory.slice()};
+saveQueue=saveQueue.catch(()=>{}).then(async()=>{
+await puter.kv.set(CHAT_PREFIX+record.id,record);
 const index=await puter.kv.get(INDEX_KEY)||[];
-
-const next=[
-record,
-...index.filter(item=>item.id!==record.id)
-].slice(0,200);
-
-await puter.kv.set(INDEX_KEY,next);
+await puter.kv.set(INDEX_KEY,[record,...index.filter(x=>x.id!==record.id)].slice(0,200));
 });
-
 try{
-await saveQueue;
-
-const existing=chats.findIndex(
-item=>item.id===record.id
-);
-
-if(existing>=0){
-chats[existing]=record;
-}else{
-chats.unshift(record);
+await saveQueue;const i=chats.findIndex(x=>x.id===record.id);
+if(i>=0)chats[i]=record;else chats.unshift(record);
+renderHistory();setStatus("Conversation saved to your Puter account");return true;
+}catch(e){console.error(e);setStatus("Cloud save failed. Check your connection.");return false}
 }
-
-renderHistory();
-
-setStatus("All changes saved to your Puter account");
-
-return true;
-
-}catch(error){
-console.error("Cloud save failed",error);
-
-setStatus(
-"Cloud save failed · check your Puter sign-in and connection"
-);
-
-return false;
-}
-}
-
 async function restoreCloudChats(){
-if(!isSignedIn()){
-setStatus("Sign in to restore cloud conversations");
-return;
-}
-
+if(!isSignedIn()){setStatus("Sign in to restore cloud chats");return}
 try{
 setStatus("Restoring conversations…");
-
-const index=await puter.kv.get(INDEX_KEY)||[];
-const restored=[];
-
+const index=await puter.kv.get(INDEX_KEY)||[],restored=[];
 for(const item of index.slice(0,200)){
-try{
-const record=await puter.kv.get(
-CHAT_PREFIX+item.id
-);
-
-if(record&&Array.isArray(record.messages)){
-restored.push(record);
+try{const record=await puter.kv.get(CHAT_PREFIX+item.id);if(record&&Array.isArray(record.messages))restored.push(record)}catch(e){}
 }
-
-}catch(error){
-console.warn(
-"A conversation could not be restored",
-item.id,
-error
-);
+chats=restored.sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
+renderHistory();setStatus("Synced "+chats.length+" conversation"+(chats.length===1?"":"s"));
+}catch(e){setStatus("Could not restore chats. Check your connection.")}
 }
+$("syncNow").onclick=async()=>{await restoreCloudChats();closeOverlay("accountOverlay")};
+$("restoreButton").onclick=restoreCloudChats;
+
+function renderSelectedFiles(){
+const box=$("attachmentPreview");box.innerHTML="";
+selectedFiles.forEach((file,i)=>{
+const chip=document.createElement("span");chip.className="file-chip";
+chip.textContent="📎 "+file.name+" ";
+const remove=document.createElement("button");remove.textContent="×";remove.onclick=()=>{selectedFiles.splice(i,1);renderSelectedFiles()};
+chip.appendChild(remove);box.appendChild(chip);
+});
 }
-
-chats=restored.sort(
-(a,b)=>(b.updatedAt||0)-(a.updatedAt||0)
-);
-
-renderHistory();
-
-setStatus(
-`Synced ${chats.length} conversation${chats.length===1?"":"s"}`
-);
-
-}catch(error){
-console.error("Cloud restore failed",error);
-
-setStatus(
-"Could not restore chats · check your connection"
-);
+$("attach").onclick=()=>$("fileInput").click();
+$("fileInput").onchange=e=>{
+const incoming=Array.from(e.target.files||[]);
+for(const file of incoming){
+if(file.size>10*1024*1024){alert(file.name+" is larger than 10 MB and was not added.");continue}
+if(selectedFiles.length>=5){alert("You can attach up to five files at a time.");break}
+selectedFiles.push(file);
 }
-}
-
-$("syncNow").onclick=async()=>{
-await restoreCloudChats();
-closeOverlay("accountOverlay");
+renderSelectedFiles();e.target.value="";
 };
 
-$("restoreButton").onclick=restoreCloudChats;
+$("imageMode").onclick=()=>{
+imageMode=!imageMode;
+$("imageMode").classList.toggle("active",imageMode);
+promptBox.placeholder=imageMode?"Describe the image you want to create…":"Message CHATWAVE AI";
+promptBox.focus();
+};
+$("tools").onclick=()=>{
+alert("Available tools: file attachments, document analysis, and AI image creation. Select Create image to generate a picture.");
+};
+$("explore").onclick=()=>{
+promptBox.value="What can CHATWAVE AI help me do?";
+promptBox.focus();closeSidebar();
+};
+
+async function uploadAttachments(){
+const uploaded=[];
+for(const file of selectedFiles){
+const result=await puter.fs.upload([file]);
+const item=Array.isArray(result)?result[0]:result;
+if(!item?.path)throw new Error("Could not upload "+file.name);
+uploaded.push({name:file.name,path:item.path,mimeType:file.type||"application/octet-stream"});
+}
+return uploaded;
+}
 
 async function send(){
 const value=promptBox.value.trim();
+if((!value&&!selectedFiles.length)||isSending)return;
+if(imageMode&&!value){alert("Describe the image you want to create.");return}
+isSending=true;sendButton.disabled=true;
+if(!currentChatId)currentChatId=makeId();
 
-if(!value||isSending)return;
-
-isSending=true;
-sendButton.disabled=true;
-
-if(!currentChatId){
-currentChatId=makeId();
-}
-
-chatHistory.push({
-role:"user",
-content:value
-});
-
-addMessage(value,"user");
-
-promptBox.value="";
-promptBox.style.height="auto";
-
-const loading=addMessage(
-"CHATWAVE AI is thinking…",
-"assistant"
-);
-
+const filesToSend=selectedFiles.slice();
+const fileNames=filesToSend.map(f=>f.name);
+const userBubble=addMessage(value||"Please analyze my attached file(s).","user");
+fileNames.forEach(name=>{const chip=document.createElement("span");chip.className="file-chip";chip.textContent="📎 "+name;userBubble.appendChild(chip)});
+promptBox.value="";promptBox.style.height="auto";
+selectedFiles=[];renderSelectedFiles();
+const loading=addMessage(imageMode?"Creating your image…":"CHATWAVE AI is thinking…","assistant");
 loading.classList.add("typing");
 
 try{
-if(!window.puter?.ai){
-throw new Error(
-"The Puter AI service has not loaded. Check your internet connection and reload the page."
-);
-}
-
-const context=chatHistory.slice(-30);
-
-const result=await puter.ai.chat([
-{
-role:"system",
-content:
-"You are CHATWAVE AI, a helpful, accurate and friendly AI assistant. Give clear explanations, useful answers and safe guidance. Do not claim to have performed actions you cannot perform."
-},
-...context
-],{
-normalize:true
-});
-
-const answer=getResponseText(result);
-
-if(!answer){
-throw new Error(
-"The AI returned an empty response. Please try again."
-);
-}
-
-loading.textContent=answer;
-loading.classList.remove("typing");
-
-chatHistory.push({
-role:"assistant",
-content:answer
-});
-
-if(chatHistory.length>100){
-chatHistory=chatHistory.slice(-100);
-}
-
-if(isSignedIn()){
-await saveCurrentChat();
+if(!window.puter?.ai)throw new Error("Puter AI has not loaded. Check your internet connection.");
+if(imageMode){
+const image=await puter.ai.txt2img(value,{quality:"low",puter_output_path:"chatwave-generated-"+Date.now()+".png"});
+loading.parentElement.remove();
+addImageMessage(image);
+chatHistory.push({role:"user",content:"Create an image: "+value});
+chatHistory.push({role:"assistant",content:"Generated an image for: "+value});
 }else{
-setStatus(
-"AI reply received · sign in to save and sync this chat"
-);
+let attachments=[];
+if(filesToSend.length){
+setStatus("Uploading your attachments…");
+attachments=await uploadAttachments();
 }
-
+const content=[];
+attachments.forEach(file=>content.push({type:"file",puter_path:file.path}));
+content.push({type:"text",text:value||"Please analyze the attached file(s) and explain their contents."});
+const context=chatHistory.slice(-24).map(m=>({role:m.role,content:m.content}));
+const requestMessages=[
+{role:"system",content:"You are CHATWAVE AI, a helpful, accurate and friendly AI assistant. Answer clearly. When a user attaches files, examine the provided files and answer their request. If a file format is unsupported, explain that clearly."},
+...context,
+{role:"user",content}
+];
+const result=await puter.ai.chat(requestMessages,{normalize:true});
+const answer=getResponseText(result);
+if(!answer)throw new Error("The AI returned an empty response. Please try again.");
+loading.textContent=answer;loading.classList.remove("typing");
+chatHistory.push({role:"user",content:value||"Please analyze my attached file(s).",attachments});
+chatHistory.push({role:"assistant",content:answer});
+}
+if(chatHistory.length>100)chatHistory=chatHistory.slice(-100);
+if(isSignedIn())await saveCurrentChat();
+else setStatus("Reply received · sign in to save and sync chats");
 }catch(error){
 console.error("CHATWAVE AI error:",error);
-
 loading.classList.remove("typing");
-
-loading.textContent=
-"Sorry, CHATWAVE AI could not complete your request.\n\n"+
-(error?.message||"Please check your connection and try again.");
-
-if(chatHistory.at(-1)?.role==="user"){
-chatHistory.pop();
-}
-
+loading.textContent="Sorry, CHATWAVE AI could not complete your request.\n\n"+(error?.message||"Please try again.");
+setStatus("Request failed · check your connection or Puter account");
 }finally{
-isSending=false;
-sendButton.disabled=false;
-promptBox.focus();
-area.scrollTop=area.scrollHeight;
-renderHistory();
+imageMode=false;$("imageMode").classList.remove("active");promptBox.placeholder="Message CHATWAVE AI";
+isSending=false;sendButton.disabled=false;promptBox.focus();area.scrollTop=area.scrollHeight;renderHistory();
 }
 }
-
 sendButton.onclick=send;
+promptBox.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}});
+promptBox.addEventListener("input",()=>{promptBox.style.height="auto";promptBox.style.height=Math.min(promptBox.scrollHeight,160)+"px"});
+document.querySelectorAll("[data-prompt]").forEach(b=>b.onclick=()=>{promptBox.value=b.dataset.prompt;promptBox.focus()});
 
-promptBox.addEventListener("keydown",event=>{
-if(event.key==="Enter"&&!event.shiftKey){
-event.preventDefault();
-send();
-}
-});
-
-promptBox.addEventListener("input",()=>{
-promptBox.style.height="auto";
-
-promptBox.style.height=
-Math.min(promptBox.scrollHeight,160)+"px";
-});
-
-document.querySelectorAll("[data-prompt]").forEach(button=>{
-button.onclick=()=>{
-promptBox.value=button.dataset.prompt;
-promptBox.focus();
-};
-});
-
-$("menu").onclick=()=>{
-$("sidebar").classList.toggle("open");
-};
-
-$("explore").onclick=()=>{
-promptBox.value=
-"What tools and capabilities are available in CHATWAVE AI?";
-
-promptBox.focus();
-};
-
-$("tools").onclick=()=>{
-alert("More CHATWAVE AI tools will be added in future updates.");
-};
-
-$("attach").onclick=()=>{
-alert("File attachment is not connected yet.");
-};
-
-document.addEventListener("visibilitychange",async()=>{
-if(!document.hidden&&isSignedIn()){
-await restoreCloudChats();
-}
-});
-
-window.addEventListener("focus",async()=>{
-if(isSignedIn()){
-await restoreCloudChats();
-}
-});
+document.addEventListener("visibilitychange",async()=>{if(!document.hidden&&isSignedIn())await restoreCloudChats()});
+window.addEventListener("focus",async()=>{if(isSignedIn())await restoreCloudChats()});
 
 (async function init(){
 await refreshAccount();
-
-if(currentUser){
-await restoreCloudChats();
-}
-
+if(currentUser)await restoreCloudChats();
 await loadSettings();
 })();
 
 if("serviceWorker" in navigator){
-window.addEventListener("load",()=>{
-navigator.serviceWorker
-.register("./service-worker.js")
-.catch(error=>{
-console.error(
-"Service worker registration failed",
-error
-);
-});
-});
+window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(console.error));
 }
 </script>
-
 </body>
-  </html>
+</html>
