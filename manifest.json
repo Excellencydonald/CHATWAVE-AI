@@ -1,3 +1,4 @@
+
 {
   "name": "CHATWAVE AI",
   "short_name": "CHATWAVE",
@@ -15,15 +16,9 @@
   ],
   "icons": [
     {
-      "src": "./assets/chatwave-icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "./assets/chatwave-icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
+      "src": "./assets/chatwave-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
       "purpose": "any"
     }
   ]
