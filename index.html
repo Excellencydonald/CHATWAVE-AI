@@ -11,10 +11,10 @@
 <link rel="icon" href="./assets/chatwave-icon.svg" type="image/svg+xml">
 <script src="https://js.puter.com/v2/"></script>
 <style>
-:root{--bg:#212121;--panel:#171717;--hover:#2b2b2b;--text:#ececec;--muted:#a1a1aa;--line:#383838;--accent:#8b9cff;--user:#303030}
+:root{--bg:#000000;--panel:#0b0b0b;--hover:#1c1c1c;--text:#f5f5f5;--muted:#a1a1aa;--line:#292929;--accent:#a5b4fc;--user:#252525}
 :root[data-theme="light"]{--bg:#f7f7f8;--panel:#fff;--hover:#ededf0;--text:#202124;--muted:#686b73;--line:#dedee3;--user:#e9e9ed}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,sans-serif;height:100dvh;overflow:hidden}
+body{margin:0;background:var(--bg);color:var(--text);font:15.5px/1.65 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;height:100dvh;overflow:hidden}
 button,textarea,input,select{font:inherit}
 button{cursor:pointer;color:inherit;border:0}
 button:disabled{opacity:.5;cursor:not-allowed}
@@ -58,9 +58,18 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .messages{max-width:760px;margin:auto}
 .msg{display:flex;margin:22px 0;gap:12px;align-items:flex-start}
 .msg.user{justify-content:flex-end}
-.bubble{max-width:min(85%,680px);padding:12px 16px;border-radius:18px;white-space:pre-wrap;overflow-wrap:anywhere}
+.bubble{max-width:min(85%,680px);padding:12px 16px;border-radius:18px;white-space:normal;overflow-wrap:anywhere;line-height:1.7}
 .user .bubble{background:var(--user)}
-.assistant .bubble{padding-left:0}
+.assistant .bubble{padding-left:0;max-width:min(92%,720px)}
+.bubble p{margin:0 0 15px}
+.bubble strong{font-weight:700}
+.bubble h1,.bubble h2,.bubble h3{line-height:1.3;margin:18px 0 9px}
+.bubble h2{font-size:1.2em}
+.bubble h3{font-size:1.08em}
+.bubble ul,.bubble ol{padding-left:24px;margin:8px 0 16px}
+.bubble li{margin:4px 0}
+.bubble pre{background:#111;border:1px solid var(--line);padding:13px;border-radius:12px;overflow:auto;white-space:pre}
+.bubble code{background:var(--hover);padding:2px 5px;border-radius:5px;font-family:monospace}
 .msg .avatar{width:30px;height:30px;font-size:12px}
 .bubble img.generated{display:block;width:100%;max-width:520px;border-radius:14px;margin-top:12px}
 .download-image{display:inline-block;color:var(--accent);margin-top:8px;font-size:13px}
@@ -158,7 +167,6 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <div class="composer-bottom">
 <div class="tools">
 <button class="toolbtn" id="attach">＋ Attach</button>
-<button class="toolbtn" id="imageMode">✧ Create image</button>
 <button class="toolbtn" id="tools">⌘ Tools</button>
 </div>
 <button class="send" id="send" aria-label="Send">↑</button>
@@ -169,7 +177,6 @@ button:disabled{opacity:.5;cursor:not-allowed}
 </main>
 </div>
 <input type="file" id="fileInput" multiple accept="image/*,.pdf,.txt,.doc,.docx,.csv,.xlsx,.pptx">
-<!-- ACCOUNT -->
 <div class="overlay" id="accountOverlay"><div class="dialog">
 <div class="dialog-head"><h2>Account</h2><button class="close" data-close="accountOverlay">×</button></div>
 <div id="signedOutPanel"><p>Sign in with Puter to save your conversations and access them on other devices.</p><button class="action primary" id="signInButton">Continue with Puter</button><p>CHATWAVE AI does not create a separate CHATWAVE password.</p></div>
@@ -177,13 +184,11 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <div class="account-card"><div class="avatar" id="accountAvatar">U</div><div><b id="accountName">Puter user</b><div id="accountEmail" style="font-size:12px;color:var(--muted)">Puter account</div></div></div>
 <button class="action" id="openProfile">Profile settings</button><button class="action" id="openSettings">Settings</button><button class="action" id="syncNow">Sync conversations now</button><button class="action danger" id="signOutButton">Sign out</button>
 </div></div></div>
-<!-- PROFILE -->
 <div class="overlay" id="profileOverlay"><div class="dialog">
 <div class="dialog-head"><h2>Profile</h2><button class="close" data-close="profileOverlay">×</button></div>
 <div class="account-card"><div class="avatar" id="profileAvatar">U</div><div><b id="profileUsername">Puter user</b><div style="font-size:12px;color:var(--muted)">Puter account profile</div></div></div>
 <p>Your sign-in identity is managed by Puter. You can change your Puter profile from your Puter account settings.</p><button class="action" id="puterProfileButton">Open Puter account</button>
 </div></div>
-<!-- SETTINGS -->
 <div class="overlay" id="settingsOverlay"><div class="dialog">
 <div class="dialog-head"><h2>Settings</h2><button class="close" data-close="settingsOverlay">×</button></div>
 <div class="rowline"><div><b>Appearance</b><small>Choose how CHATWAVE AI looks</small></div><select id="themeSelect"><option value="dark">Dark</option><option value="light">Light</option><option value="system">System</option></select></div>
@@ -192,7 +197,6 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <p>Cloud storage and AI use follow Puter's limits and User-Pays model. Usage may not be unlimited or free.</p>
 <button class="action" id="aboutButton">About CHATWAVE AI</button>
 </div></div>
-<!-- ABOUT -->
 <div class="overlay" id="aboutOverlay"><div class="dialog">
 <div class="dialog-head"><h2>About CHATWAVE AI</h2><button class="close" data-close="aboutOverlay">×</button></div>
 <p><b>CHATWAVE AI</b><br>Intelligence Beyond Conversation.</p><p>AI responses, file processing, image generation and cloud sync use Puter services.</p>
@@ -201,7 +205,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 const $=id=>document.getElementById(id);
 const promptBox=$("prompt"),messages=$("messages"),welcome=$("welcome"),historyBox=$("history"),area=$("chatarea"),sendButton=$("send");
 const INDEX_KEY="chatwave:conversation-index:v1",CHAT_PREFIX="chatwave:conversation:",SETTINGS_KEY="chatwave:settings:v1";
-let chatHistory=[],chats=[],currentChatId=null,isSending=false,currentUser=null,saveQueue=Promise.resolve(),selectedFiles=[],imageMode=false;
+let chatHistory=[],chats=[],currentChatId=null,isSending=false,currentUser=null,saveQueue=Promise.resolve(),selectedFiles=[];
 
 function makeId(){return crypto.randomUUID?crypto.randomUUID():"cw-"+Date.now()+"-"+Math.random().toString(36).slice(2)}
 function setStatus(t){$("syncStatus").textContent=t}
@@ -264,11 +268,13 @@ $("openSettings").onclick=()=>{closeOverlay("accountOverlay");openOverlay("setti
 $("puterProfileButton").onclick=()=>window.open("https://puter.com/","_blank","noopener");
 $("aboutButton").onclick=()=>{closeOverlay("settingsOverlay");openOverlay("aboutOverlay")};
 
+function escapeHTML(value){return String(value).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/\x27/g,"&#39;")}
+function renderMarkdown(source){let s=escapeHTML(source);s=s.replace(/```([\s\S]*?)```/g,"<pre><code>$1</code></pre>");s=s.replace(/^### (.+)$/gm,"<h3>$1</h3>").replace(/^## (.+)$/gm,"<h2>$1</h2>").replace(/^# (.+)$/gm,"<h1>$1</h1>");s=s.replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>").replace(/__(.+?)__/g,"<strong>$1</strong>").replace(/\*(.+?)\*/g,"<em>$1</em>");s=s.replace(/(^|\n)[-*+] (.+)/g,"$1• $2").replace(/\n/g,"<br>");return s}
 function addMessage(text,who){
 welcome.style.display="none";
 const row=document.createElement("div");row.className="msg "+who;
 if(who==="assistant"){const a=document.createElement("div");a.className="avatar";a.textContent="C";row.appendChild(a)}
-const bubble=document.createElement("div");bubble.className="bubble";bubble.textContent=text;
+const bubble=document.createElement("div");bubble.className="bubble";if(who==="assistant")bubble.innerHTML=renderMarkdown(text);else bubble.textContent=text;
 row.appendChild(bubble);messages.appendChild(row);area.scrollTop=area.scrollHeight;return bubble;
 }
 function addImageMessage(image){
@@ -301,8 +307,7 @@ messages.innerHTML="";
 if(!chatHistory.length){welcome.style.display="block";return}
 welcome.style.display="none";
 chatHistory.forEach(m=>{
-const bubble=addMessage(m.content||"","user");
-if(m.role==="assistant"){bubble.parentElement.className="msg assistant";const avatar=document.createElement("div");avatar.className="avatar";avatar.textContent="C";bubble.parentElement.prepend(avatar)}
+const bubble=addMessage(m.content||"",m.role==="assistant"?"assistant":"user");
 if(m.attachments?.length){m.attachments.forEach(f=>{const chip=document.createElement("span");chip.className="file-chip";chip.textContent="📎 "+f.name;bubble.appendChild(chip)})}
 });
 }
@@ -370,14 +375,8 @@ selectedFiles.push(file);
 renderSelectedFiles();e.target.value="";
 };
 
-$("imageMode").onclick=()=>{
-imageMode=!imageMode;
-$("imageMode").classList.toggle("active",imageMode);
-promptBox.placeholder=imageMode?"Describe the image you want to create…":"Message CHATWAVE AI";
-promptBox.focus();
-};
 $("tools").onclick=()=>{
-alert("Available tools: file attachments, document analysis, and AI image creation. Select Create image to generate a picture.");
+alert("Available tools: attach files, analyze documents, and create images. To create an image, simply type: Create an image of a futuristic blue robot.");
 };
 $("explore").onclick=()=>{
 promptBox.value="What can CHATWAVE AI help me do?";
@@ -398,7 +397,7 @@ return uploaded;
 async function send(){
 const value=promptBox.value.trim();
 if((!value&&!selectedFiles.length)||isSending)return;
-if(imageMode&&!value){alert("Describe the image you want to create.");return}
+const createImage=/^(?:(?:please|kindly)\s+)?(?:(?:can|could|would)\s+you\s+)?(?:please\s+)?(?:create|generate|draw|make|design|render|produce)\s+(?:(?:me|for me)\s+)?(?:an?\s+)?(?:image|picture|photo|illustration|artwork|logo|graphic|wallpaper|poster|portrait)\b/i.test(value)||/\b(create|generate|draw|make|design)\s+(an?\s+)?(image|picture|photo|illustration|artwork|logo|graphic)\b/i.test(value);
 isSending=true;sendButton.disabled=true;
 if(!currentChatId)currentChatId=makeId();
 
@@ -408,12 +407,12 @@ const userBubble=addMessage(value||"Please analyze my attached file(s).","user")
 fileNames.forEach(name=>{const chip=document.createElement("span");chip.className="file-chip";chip.textContent="📎 "+name;userBubble.appendChild(chip)});
 promptBox.value="";promptBox.style.height="auto";
 selectedFiles=[];renderSelectedFiles();
-const loading=addMessage(imageMode?"Creating your image…":"CHATWAVE AI is thinking…","assistant");
+const loading=addMessage(createImage?"Creating your image…":"CHATWAVE AI is thinking…","assistant");
 loading.classList.add("typing");
 
 try{
 if(!window.puter?.ai)throw new Error("Puter AI has not loaded. Check your internet connection.");
-if(imageMode){
+if(createImage){
 const image=await puter.ai.txt2img(value,{quality:"low",puter_output_path:"chatwave-generated-"+Date.now()+".png"});
 loading.parentElement.remove();
 addImageMessage(image);
@@ -437,7 +436,7 @@ const requestMessages=[
 const result=await puter.ai.chat(requestMessages,{normalize:true});
 const answer=getResponseText(result);
 if(!answer)throw new Error("The AI returned an empty response. Please try again.");
-loading.textContent=answer;loading.classList.remove("typing");
+loading.innerHTML=renderMarkdown(answer);loading.classList.remove("typing");
 chatHistory.push({role:"user",content:value||"Please analyze my attached file(s).",attachments});
 chatHistory.push({role:"assistant",content:answer});
 }
@@ -450,7 +449,6 @@ loading.classList.remove("typing");
 loading.textContent="Sorry, CHATWAVE AI could not complete your request.\n\n"+(error?.message||"Please try again.");
 setStatus("Request failed · check your connection or Puter account");
 }finally{
-imageMode=false;$("imageMode").classList.remove("active");promptBox.placeholder="Message CHATWAVE AI";
 isSending=false;sendButton.disabled=false;promptBox.focus();area.scrollTop=area.scrollHeight;renderHistory();
 }
 }
