@@ -362,7 +362,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
  <div class="dialog">
   <div class="dialog-head"><h2>About CHATWAVE AI</h2><button class="close" data-close="aboutOverlay">×</button></div>
   <p><b>CHATWAVE AI</b><br>Intelligence Beyond Conversation.</p>
-  <p>Online AI is powered by Puter. Local AI uses WebLLM to run a model in a compatible browser.</p>
+  <p>Online chat is powered by the CHATWAVE AI backend. Puter provides account sign-in, cloud conversation storage and image generation. Local AI uses WebLLM to run a model in a compatible browser.</p>
  </div>
 </div>
 
@@ -381,6 +381,7 @@ const CHAT_PREFIX="chatwave:conversation:";
 const SETTINGS_KEY="chatwave:settings:v1";
 const PROFILE_KEY="chatwave:profile:v1";
 const MODEL_ID="Llama-3.2-1B-Instruct-q4f16_1-MLC";
+const CHAT_API_URL="https://chatwave-ai-backend.vercel.app/api/chat";
 
 let chatHistory=[];
 let chats=[];
@@ -866,26 +867,60 @@ async function askLocalAI(history,tool){
  return result.choices?.[0]?.message?.content||"";
 }
 
-function getResponseText(result){
- if(typeof result==="string")return result;
- if(result?.message?.content){
-  const content=result.message.content;
-  if(typeof content==="string")return content;
-  if(Array.isArray(content))return content.map(item=>item.text||"").join("\n");
- }
- if(result?.text)return result.text;
- return "";
-}
-
+/* ONLINE AI — CHATWAVE VERCEL BACKEND */
 async function askOnlineAI(history,tool){
- if(!window.puter?.ai){
-  throw new Error("Puter AI has not loaded. Check your internet connection and reload CHATWAVE.");
+ const controller=new AbortController();
+ const timeout=setTimeout(()=>controller.abort(),30000);
+
+ try{
+  const response=await fetch(CHAT_API_URL,{
+   method:"POST",
+   headers:{
+    "Content-Type":"application/json"
+   },
+   body:JSON.stringify({
+    messages:[
+     {
+      role:"system",
+      content:toolInstruction(tool)+
+       " Your name is CHATWAVE AI. Never call yourself ChatGPT."
+     },
+     ...history
+    ]
+   }),
+   signal:controller.signal
+  });
+
+  let data={};
+  try{
+   data=await response.json();
+  }catch(error){
+   throw new Error("The CHATWAVE backend returned an invalid response.");
+  }
+
+  if(!response.ok){
+   throw new Error(data.error||"The CHATWAVE backend returned an error (HTTP "+response.status+").");
+  }
+
+  if(!data.success||typeof data.reply!=="string"||!data.reply.trim()){
+   throw new Error(data.error||"The online AI provider returned an empty response.");
+  }
+
+  return data.reply.trim();
+
+ }catch(error){
+  if(error.name==="AbortError"){
+   throw new Error("The request took too long. Please try again.");
+  }
+
+  if(error instanceof TypeError){
+   throw new Error("Could not reach the CHATWAVE backend. Check your internet connection and backend CORS settings.");
+  }
+
+  throw error;
+ }finally{
+  clearTimeout(timeout);
  }
- const result=await puter.ai.chat([
-  {role:"system",content:toolInstruction(tool)+" Your name is CHATWAVE AI. Never call yourself ChatGPT."},
-  ...history
- ],{normalize:true});
- return getResponseText(result);
 }
 
 /* SEND MESSAGE */
