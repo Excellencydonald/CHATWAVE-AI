@@ -1,0 +1,98 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CHATWAVE - Local AI Test</title>
+<style>
+body{background:#000;color:#fff;font-family:Arial,sans-serif;padding:20px}
+.card{background:#171717;padding:18px;border-radius:14px;margin-top:18px}
+button,input{padding:13px;border:0;border-radius:8px;margin-top:10px}
+button{background:white;color:black;font-weight:bold}
+input{width:90%;background:#292929;color:white}
+#status{color:#aaa;line-height:1.6}
+#reply{white-space:pre-wrap;line-height:1.6}
+</style>
+</head>
+<body>
+<h2>CHATWAVE AI</h2>
+<p>Local AI compatibility test</p>
+
+<div class="card">
+<p id="status">Ready to test.</p>
+<button id="load">Load Local AI Model</button>
+</div>
+
+<div class="card">
+<input id="question" placeholder="Ask the local AI..." />
+<button id="send" disabled>Send</button>
+<p id="reply"></p>
+</div>
+
+<script type="module">
+import { CreateMLCEngine } from
+"https://esm.run/@mlc-ai/web-llm";
+
+const MODEL = "Llama-3.2-1B-Instruct-q4f16_1-MLC";
+let engine = null;
+
+const status = document.getElementById("status");
+const loadButton = document.getElementById("load");
+const sendButton = document.getElementById("send");
+const reply = document.getElementById("reply");
+
+loadButton.onclick = async () => {
+  loadButton.disabled = true;
+  status.textContent = "Checking WebGPU...";
+
+  try {
+    if (!navigator.gpu) {
+      throw new Error("WebGPU is unavailable.");
+    }
+
+    const adapter = await navigator.gpu.requestAdapter();
+    if (!adapter) throw new Error("No GPU adapter found.");
+
+    status.textContent =
+      "Downloading and preparing the AI model. This may take several minutes and use substantial data.";
+
+    engine = await CreateMLCEngine(MODEL, {
+      initProgressCallback: (progress) => {
+        status.textContent =
+          progress.text || "Preparing model...";
+      }
+    });
+
+    status.textContent = "Local AI model loaded successfully!";
+    sendButton.disabled = false;
+  } catch (error) {
+    status.textContent = "Could not load model: " + error.message;
+    loadButton.disabled = false;
+  }
+};
+
+sendButton.onclick = async () => {
+  const question = document.getElementById("question").value.trim();
+  if (!question || !engine) return;
+
+  sendButton.disabled = true;
+  reply.textContent = "Thinking...";
+
+  try {
+    const result = await engine.chat.completions.create({
+      messages: [{ role: "user", content: question }],
+      max_tokens: 120
+    });
+
+    reply.textContent =
+      result.choices[0].message.content;
+  } catch (error) {
+    reply.textContent = "Error: " + error.message;
+  }
+
+  sendButton.disabled = false;
+};
+</script>
+</body>
+</html>
