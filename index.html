@@ -478,9 +478,7 @@ function renderAccount(){
  $("accountEmail").textContent=currentUser?.email||"Signed in with Puter";
  $("accountAvatar").textContent=initial;
  $("profilePreview").textContent=name;
- $("profileUsername")?.textContent;
  $("profileAvatar").textContent=initial;
- $("displayNameInput").value=displayName;
  $("syncSettingState").textContent=signed?"On":"Off";
 }
 async function refreshAccount(){
@@ -557,7 +555,6 @@ $("syncNow").onclick=async()=>{
  await restoreCloudChats();
  closeOverlay("accountOverlay");
 };
-$("puterProfileButton")?.addEventListener("click",()=>window.open("https://puter.com","_blank","noopener"));
 $("aboutButton").onclick=()=>{
  closeOverlay("settingsOverlay");
  openOverlay("aboutOverlay");
@@ -867,8 +864,8 @@ async function askLocalAI(history,tool){
  return result.choices?.[0]?.message?.content||"";
 }
 
-/* ONLINE AI — CHATWAVE VERCEL BACKEND */
-async function askOnlineAI(history,tool){
+/* ONLINE AI — STREAMING CHATWAVE BACKEND */
+async function askOnlineAI(history,tool,onChunk=()=>{}){
  const controller=new AbortController();
  const timeout=setTimeout(()=>controller.abort(),30000);
 
@@ -876,7 +873,8 @@ async function askOnlineAI(history,tool){
   const response=await fetch(CHAT_API_URL,{
    method:"POST",
    headers:{
-    "Content-Type":"application/json"
+    "Content-Type":"application/json",
+    "Accept":"text/event-stream"
    },
    body:JSON.stringify({
     messages:[
@@ -891,22 +889,89 @@ async function askOnlineAI(history,tool){
    signal:controller.signal
   });
 
-  let data={};
-  try{
-   data=await response.json();
-  }catch(error){
-   throw new Error("The CHATWAVE backend returned an invalid response.");
-  }
-
   if(!response.ok){
-   throw new Error(data.error||"The CHATWAVE backend returned an error (HTTP "+response.status+").");
+   let data={};
+   try{
+    data=await response.json();
+   }catch(error){}
+   throw new Error(
+    data.error||
+    "The CHATWAVE backend returned an error (HTTP "+response.status+")."
+   );
   }
 
-  if(!data.success||typeof data.reply!=="string"||!data.reply.trim()){
-   throw new Error(data.error||"The online AI provider returned an empty response.");
+  if(!response.body){
+   throw new Error("Your browser does not support response streaming.");
   }
 
-  return data.reply.trim();
+  const reader=response.body.getReader();
+  const decoder=new TextDecoder();
+
+  let buffer="";
+  let fullReply="";
+  let completed=false;
+
+  function processLine(line){
+   const trimmed=line.trim();
+   if(!trimmed.startsWith("data:"))return;
+
+   const data=trimmed.slice(5).trim();
+   if(!data)return;
+
+   let event;
+   try{
+    event=JSON.parse(data);
+   }catch(error){
+    return;
+   }
+
+   if(event.type==="delta"&&typeof event.text==="string"){
+    fullReply+=event.text;
+    onChunk(event.text);
+   }
+
+   if(event.type==="error"){
+    throw new Error(event.error||"The AI response was interrupted.");
+   }
+
+   if(event.type==="done"){
+    completed=true;
+   }
+  }
+
+  try{
+   while(true){
+    const {value,done}=await reader.read();
+    if(done)break;
+
+    buffer+=decoder.decode(value,{stream:true});
+
+    const lines=buffer.split("\n");
+    buffer=lines.pop()||"";
+
+    for(const line of lines){
+     processLine(line);
+    }
+   }
+
+   buffer+=decoder.decode();
+
+   if(buffer.trim()){
+    processLine(buffer);
+   }
+  }finally{
+   reader.releaseLock();
+  }
+
+  if(!completed){
+   throw new Error("The streaming response ended unexpectedly. Please try again.");
+  }
+
+  if(!fullReply.trim()){
+   throw new Error("The AI provider returned an empty response.");
+  }
+
+  return fullReply.trim();
 
  }catch(error){
   if(error.name==="AbortError"){
@@ -942,6 +1007,7 @@ async function send(){
   role:"user",
   content:userLabel+(file?" [Attached: "+file.name+"]":"")
  });
+
  addMessage(userLabel+(file?"\n[Attached: "+file.name+"]":""),"user");
  welcome.style.display="none";
 
@@ -972,41 +1038,73 @@ async function send(){
    if(!confirm("Image generation may use AI credits or usage allowance in your Puter account. Continue only if you understand the possible usage?")){
     throw new Error("Image generation was cancelled.");
    }
+
    const image=await puter.ai.txt2img(value);
    loading.remove();
    addGeneratedImage(image);
-   chatHistory.push({role:"assistant",content:"[Generated an image for: "+value+"]"});
+   chatHistory.push({
+    role:"assistant",
+    content:"[Generated an image for: "+value+"]"
+   });
+
   }else{
    let attachmentText="";
    if(file)attachmentText=await getAttachmentContext(file);
 
    const context=chatHistory.slice(-30);
    const userContent=userLabel+attachmentText;
-   const apiContext=context.slice(0,-1).concat([{role:"user",content:userContent}]);
+   const apiContext=context.slice(0,-1).concat([
+    {role:"user",content:userContent}
+   ]);
 
-   const answer=mode==="local"
-    ?await askLocalAI(apiContext,tool)
-    :await askOnlineAI(apiContext,tool);
+   let answer="";
+
+   if(mode==="local"){
+    answer=await askLocalAI(apiContext,tool);
+    loading.textContent=answer;
+   }else{
+    loading.textContent="";
+
+    answer=await askOnlineAI(apiContext,tool,chunk=>{
+     loading.classList.remove("typing");
+     loading.textContent+=chunk;
+     area.scrollTop=area.scrollHeight;
+    });
+   }
 
    if(!answer)throw new Error("The AI returned an empty response. Please try again.");
 
    loading.textContent=answer;
    loading.classList.remove("typing");
-   chatHistory.push({role:"assistant",content:answer});
+
+   chatHistory.push({
+    role:"assistant",
+    content:answer
+   });
 
    if(tool==="voice")speakText(answer);
   }
 
-  if(chatHistory.length>100)chatHistory=chatHistory.slice(-100);
+  if(chatHistory.length>100){
+   chatHistory=chatHistory.slice(-100);
+  }
 
-  if(isSignedIn())await saveCurrentChat();
-  else setStatus("Reply received · sign in to save and sync this chat");
+  if(isSignedIn()){
+   await saveCurrentChat();
+  }else{
+   setStatus("Reply received · sign in to save and sync this chat");
+  }
 
  }catch(error){
   console.error("CHATWAVE AI error:",error);
   loading.classList.remove("typing");
-  loading.textContent="Sorry, CHATWAVE AI could not complete that request.\n\n"+(error?.message||"Please check your connection and try again.");
-  if(chatHistory.at(-1)?.role==="user")chatHistory.pop();
+  loading.textContent=
+   "Sorry, CHATWAVE AI could not complete that request.\n\n"+
+   (error?.message||"Please check your connection and try again.");
+
+  if(chatHistory.at(-1)?.role==="user"){
+   chatHistory.pop();
+  }
  }finally{
   isSending=false;
   sendButton.disabled=false;
@@ -1017,16 +1115,19 @@ async function send(){
 }
 
 sendButton.onclick=send;
+
 promptBox.addEventListener("keydown",event=>{
  if(event.key==="Enter"&&!event.shiftKey){
   event.preventDefault();
   send();
  }
 });
+
 promptBox.addEventListener("input",()=>{
  promptBox.style.height="auto";
  promptBox.style.height=Math.min(promptBox.scrollHeight,160)+"px";
 });
+
 document.querySelectorAll("[data-prompt]").forEach(button=>{
  button.onclick=()=>{
   promptBox.value=button.dataset.prompt;
