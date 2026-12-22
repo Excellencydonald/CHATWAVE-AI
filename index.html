@@ -233,7 +233,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
  <section class="chatarea" id="chatarea">
   <div class="welcome" id="welcome">
    <h1>Welcome to <span class="gradient">CHATWAVE.</span></h1>
-   <p>Your conversation space. AI response services are currently disabled, but you can still manage and sync your saved conversations.</p>
+   <p>Ask questions, explore ideas and have a conversation with CHATWAVE AI.</p>
    <div class="suggestions">
     <button class="suggestion" data-prompt="Writing ideas"><b>✎ Writing ideas</b><small>Save ideas for later</small></button>
     <button class="suggestion" data-prompt="Learning notes"><b>◉ Learning notes</b><small>Keep useful notes</small></button>
@@ -247,14 +247,14 @@ button:disabled{opacity:.5;cursor:not-allowed}
  <div class="composer-wrap">
   <div class="composer">
    <div class="attachment-note" id="attachmentNote" hidden></div>
-   <textarea id="prompt" rows="1" placeholder="Write a message or note…"></textarea>
+   <textarea id="prompt" rows="1" placeholder="Message CHATWAVE AI…"></textarea>
 
    <div class="composer-bottom">
     <div class="tools">
      <button class="toolbtn" id="attach">＋ Attach</button>
      <button class="toolbtn" id="voiceInput">🎙 Voice input</button>
     </div>
-    <button class="send" id="send" aria-label="Save message">↑</button>
+    <button class="send" id="send" aria-label="Send message">↑</button>
    </div>
 
    <input type="file" id="fileInput" hidden accept=".txt,.md,.csv,.json,.html,.css,.js,.py,.xml,.log">
@@ -324,13 +324,13 @@ button:disabled{opacity:.5;cursor:not-allowed}
  <div class="dialog">
   <div class="dialog-head"><h2>About CHATWAVE AI</h2><button class="close" data-close="aboutOverlay">×</button></div>
   <p><b>CHATWAVE AI</b><br>Intelligence Beyond Conversation.</p>
-  <p>This version provides conversation management, profile settings, themes and optional cloud conversation storage through Puter.</p>
-  <p>Local AI, online AI and image generation are not included in this version.</p>
+  <p>This version provides online AI conversations, profile settings, themes and optional cloud conversation storage through Puter. Online AI responses are powered by your CHATWAVE backend.</p>
  </div>
 </div>
 
 <script type="module">
 const $=id=>document.getElementById(id);
+const CHAT_API_URL="https://chatwave-ai-backend.vercel.app/api/chat";
 
 const promptBox=$("prompt");
 const messages=$("messages");
@@ -678,7 +678,100 @@ $("voiceInput").onclick=()=>{
  }
 };
 
-/* SAVE MESSAGE */
+/* ONLINE AI — STREAMING CHATWAVE BACKEND */
+async function askOnlineAI(history,onChunk=()=>{}){
+ const controller=new AbortController();
+ const timeout=setTimeout(()=>controller.abort(),35000);
+ let reader=null;
+ let answer="";
+ let completed=false;
+
+ try{
+  const response=await fetch(CHAT_API_URL,{
+   method:"POST",
+   headers:{
+    "Content-Type":"application/json",
+    "Accept":"text/event-stream"
+   },
+   body:JSON.stringify({
+    messages:history.slice(-20).map(message=>({
+     role:message.role,
+     content:message.content
+    }))
+   }),
+   signal:controller.signal
+  });
+
+  if(!response.ok){
+   let detail="";
+   try{
+    const data=await response.json();
+    detail=data.error||data.message||"";
+   }catch(error){}
+   throw new Error(detail||("The AI server returned error "+response.status+"."));
+  }
+
+  if(!response.body)throw new Error("The server did not provide a response stream.");
+
+  reader=response.body.getReader();
+  const decoder=new TextDecoder();
+  let buffer="";
+
+  function processLine(line){
+   const trimmed=line.trim();
+   if(!trimmed.startsWith("data:"))return;
+
+   const data=trimmed.slice(5).trim();
+   if(!data||data==="[DONE]")return;
+
+   let event;
+   try{event=JSON.parse(data);}
+   catch(error){return;}
+
+   if(event.type==="delta"&&typeof event.text==="string"){
+    answer+=event.text;
+    onChunk(event.text);
+   }else if(event.type==="error"){
+    throw new Error(event.error||"The AI service could not complete the response.");
+   }else if(event.type==="done"){
+    completed=true;
+   }
+  }
+
+  while(true){
+   const result=await reader.read();
+   if(result.done)break;
+
+   buffer+=decoder.decode(result.value,{stream:true});
+   const lines=buffer.split(/\r?\n/);
+   buffer=lines.pop()||"";
+
+   for(const line of lines)processLine(line);
+  }
+
+  buffer+=decoder.decode();
+  if(buffer.trim())processLine(buffer);
+
+  if(!answer.trim()){
+   throw new Error("CHATWAVE received an empty response. Please try again.");
+  }
+
+  return {text:answer,completed};
+
+ }catch(error){
+  if(error.name==="AbortError"){
+   throw new Error("The AI request timed out. Please try again.");
+  }
+  throw error;
+ }finally{
+  clearTimeout(timeout);
+  if(reader){
+   try{reader.releaseLock();}catch(error){}
+  }
+ }
+}
+
+/* SEND MESSAGE — ONLINE AI */
 async function send(){
  const value=promptBox.value.trim();
  if((!value&&!attachedFile)||sendButton.disabled)return;
@@ -690,11 +783,7 @@ async function send(){
 
  if(!currentChatId)currentChatId=makeId();
 
- chatHistory.push({
-  role:"user",
-  content
- });
-
+ chatHistory.push({role:"user",content});
  addMessage(content,"user");
  welcome.style.display="none";
 
@@ -709,16 +798,54 @@ async function send(){
   chatHistory=chatHistory.slice(-100);
  }
 
- if(isSignedIn()){
-  await saveCurrentChat();
- }else{
-  setStatus("Message added to this session · sign in to sync conversations");
- }
+ setStatus("CHATWAVE is thinking…");
 
- sendButton.disabled=false;
- promptBox.focus();
- area.scrollTop=area.scrollHeight;
- renderHistory();
+ const assistantBubble=addMessage("","assistant");
+ let answer="";
+
+ try{
+  const result=await askOnlineAI(chatHistory,chunk=>{
+   answer+=chunk;
+   assistantBubble.textContent=answer;
+   area.scrollTop=area.scrollHeight;
+  });
+
+  if(!answer.trim())answer=result.text;
+
+  chatHistory.push({role:"assistant",content:answer});
+
+  if(chatHistory.length>100){
+   chatHistory=chatHistory.slice(-100);
+  }
+
+  if(isSignedIn()){
+   await saveCurrentChat();
+  }else{
+   setStatus("Response complete · sign in to sync conversations");
+  }
+
+ }catch(error){
+  const message=error.message||"Please check your connection and try again.";
+
+  if(answer){
+   assistantBubble.textContent=answer+"\n\n[Connection interrupted: "+message+"]";
+   chatHistory.push({role:"assistant",content:answer});
+  }else{
+   assistantBubble.textContent="Sorry, CHATWAVE could not get a response. "+message;
+  }
+
+  setStatus("AI response failed · "+message);
+
+  if(isSignedIn()&&answer){
+   await saveCurrentChat();
+  }
+
+ }finally{
+  sendButton.disabled=false;
+  promptBox.focus();
+  area.scrollTop=area.scrollHeight;
+  renderHistory();
+ }
 }
 
 sendButton.onclick=send;
