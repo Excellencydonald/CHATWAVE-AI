@@ -50,12 +50,12 @@ button:disabled{opacity:.5;cursor:not-allowed}
  display:none;background:var(--hover);width:34px;height:34px;
  border-radius:9px;font-size:21px
 }
-.newchat,.navbtn,.history button{
+.newchat,.history button{
  width:100%;background:transparent;text-align:left;padding:11px 12px;
  border-radius:9px;color:var(--text);display:flex;gap:11px;align-items:center
 }
 .newchat{border:1px solid var(--line);margin-bottom:8px}
-.newchat:hover,.navbtn:hover,.history button:hover{background:var(--hover)}
+.newchat:hover,.history button:hover{background:var(--hover)}
 .sectionlabel{font-size:12px;color:var(--muted);padding:12px 10px 6px}
 .history{overflow:auto;flex:1;min-height:70px}
 .history button{
@@ -90,11 +90,12 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .topright{color:var(--muted);font-size:12px}
 .chatarea{flex:1;overflow:auto;padding:28px 18px 180px}
 .welcome{max-width:760px;margin:12vh auto 0;text-align:center}
-.welcome h1{font-size:30px;font-weight:600;letter-spacing:-.8px;margin:0 0 26px}
+.welcome h1{font-size:30px;font-weight:600;letter-spacing:-.8px;margin:0 0 14px}
 .gradient{
  background:linear-gradient(90deg,#63d9ed,#8792ff,#c38aff);
  -webkit-background-clip:text;background-clip:text;color:transparent
 }
+.welcome p{color:var(--muted);font-size:14px;max-width:480px;margin:0 auto 24px}
 .suggestions{
  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
  gap:10px;max-width:650px;margin:0 auto
@@ -125,23 +126,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
  border:1px solid var(--line);border-radius:24px;padding:10px 12px;
  box-shadow:0 8px 30px #0003
 }
-.tool-picker{
- display:flex;gap:7px;overflow-x:auto;padding:3px 2px 10px;
- scrollbar-width:thin
-}
-.tool-chip{
- flex:0 0 auto;border:1px solid var(--line);background:transparent;
- color:var(--muted);border-radius:18px;padding:6px 10px;font-size:12px
-}
-.tool-chip.active{background:var(--text);color:var(--bg);border-color:var(--text)}
-.tool-chip:focus-visible,.toolbtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .attachment-note{font-size:12px;color:var(--muted);padding:0 8px 5px}
-.media-result{display:block;max-width:100%;border-radius:12px;margin-top:10px}
-.media-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
-.media-actions a{
- color:var(--text);background:var(--hover);border:1px solid var(--line);
- border-radius:9px;padding:7px 10px;text-decoration:none;font-size:12px
-}
 .composer textarea{
  width:100%;resize:none;max-height:160px;min-height:34px;
  background:transparent;border:0;outline:0;color:var(--text);padding:7px 8px
@@ -152,7 +137,6 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .toolbtn:hover{background:var(--hover)}
 .send{width:34px;height:34px;border-radius:50%;background:#f2f2f2;color:#111;font-size:18px;font-weight:700}
 .status{font-size:11px;color:var(--muted);padding:5px 8px;min-height:22px}
-.typing{color:var(--muted);font-size:13px}
 .overlay{
  position:fixed;inset:0;background:#0009;z-index:40;
  display:none;align-items:center;justify-content:center;padding:16px
@@ -184,11 +168,6 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .rowline small{display:block;color:var(--muted)}
 .account-card{display:flex;align-items:center;gap:12px;padding:12px;background:var(--hover);border-radius:12px;margin-bottom:12px}
 .empty-note{color:var(--muted);font-size:13px;padding:12px 8px}
-.mode-select{
- background:transparent;color:var(--text);border:1px solid var(--line);
- border-radius:18px;padding:6px 9px;font-size:12px;max-width:150px
-}
-.mode-select option{background:var(--panel);color:var(--text)}
 .sidebar-backdrop{display:none}
 @media(max-width:700px){
  .sidebar{
@@ -253,12 +232,13 @@ button:disabled{opacity:.5;cursor:not-allowed}
 
  <section class="chatarea" id="chatarea">
   <div class="welcome" id="welcome">
-   <h1>What can I help with <span class="gradient">today?</span></h1>
+   <h1>Welcome to <span class="gradient">CHATWAVE.</span></h1>
+   <p>Your conversation space. AI response services are currently disabled, but you can still manage and sync your saved conversations.</p>
    <div class="suggestions">
-    <button class="suggestion" data-prompt="Help me write something"><b>✎ Write anything</b><small>Messages, ideas and content</small></button>
-    <button class="suggestion" data-prompt="Explain a topic to me simply"><b>◉ Learn something</b><small>Understand topics step by step</small></button>
-    <button class="suggestion" data-prompt="Help me understand or summarize a document"><b>▤ Work with files</b><small>Read and summarize documents</small></button>
-    <button class="suggestion" data-prompt="Help me brainstorm creative ideas"><b>✧ Get creative</b><small>Explore plans and fresh ideas</small></button>
+    <button class="suggestion" data-prompt="Writing ideas"><b>✎ Writing ideas</b><small>Save ideas for later</small></button>
+    <button class="suggestion" data-prompt="Learning notes"><b>◉ Learning notes</b><small>Keep useful notes</small></button>
+    <button class="suggestion" data-prompt="Project notes"><b>▤ Project notes</b><small>Organize your thoughts</small></button>
+    <button class="suggestion" data-prompt="Creative ideas"><b>✧ Creative ideas</b><small>Record new ideas</small></button>
    </div>
   </div>
   <div class="messages" id="messages"></div>
@@ -266,35 +246,18 @@ button:disabled{opacity:.5;cursor:not-allowed}
 
  <div class="composer-wrap">
   <div class="composer">
-   <div class="tool-picker" id="toolPicker" aria-label="Choose an AI tool">
-    <button class="tool-chip active" data-tool="chat">Chat</button>
-    <button class="tool-chip" data-tool="image">🎨 Create Image</button>
-    <button class="tool-chip" data-tool="document">▤ Documents</button>
-    <button class="tool-chip" data-tool="coding">⌘ Coding</button>
-    <button class="tool-chip" data-tool="research">⌕ Research</button>
-    <button class="tool-chip" data-tool="math">∑ Math Solver</button>
-    <button class="tool-chip" data-tool="voice">🎙 Voice</button>
-    <button class="tool-chip" data-tool="writing">✎ Writing</button>
-   </div>
-
    <div class="attachment-note" id="attachmentNote" hidden></div>
-   <textarea id="prompt" rows="1" placeholder="Message CHATWAVE AI"></textarea>
+   <textarea id="prompt" rows="1" placeholder="Write a message or note…"></textarea>
 
    <div class="composer-bottom">
     <div class="tools">
      <button class="toolbtn" id="attach">＋ Attach</button>
      <button class="toolbtn" id="voiceInput">🎙 Voice input</button>
     </div>
-    <div class="tools">
-     <select class="mode-select" id="aiMode" aria-label="AI mode">
-      <option value="online">Online AI</option>
-      <option value="local">Local AI</option>
-     </select>
-     <button class="send" id="send" aria-label="Send">↑</button>
-    </div>
+    <button class="send" id="send" aria-label="Save message">↑</button>
    </div>
 
-   <input type="file" id="fileInput" hidden accept="image/*,.txt,.md,.csv,.json,.html,.css,.js,.py,.xml,.log">
+   <input type="file" id="fileInput" hidden accept=".txt,.md,.csv,.json,.html,.css,.js,.py,.xml,.log">
   </div>
  </div>
 </main>
@@ -305,7 +268,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
  <div class="dialog">
   <div class="dialog-head"><h2>Account</h2><button class="close" data-close="accountOverlay">×</button></div>
   <div id="signedOutPanel">
-   <p>Sign in with Puter to save your CHATWAVE AI conversations and access them on your other devices.</p>
+   <p>Sign in with Puter to save your CHATWAVE conversations and access them on your other devices.</p>
    <button class="action primary" id="signInButton">Continue with Puter</button>
    <p>CHATWAVE AI uses Puter authentication. It does not create a separate CHATWAVE password.</p>
   </div>
@@ -351,8 +314,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
   </div>
   <div class="rowline"><div><b>Conversation sync</b><small>Save chats to your signed-in Puter account</small></div><span id="syncSettingState">Off</span></div>
   <div class="rowline"><div><b>Chat history</b><small>Restore conversations from cloud storage</small></div><button class="action" style="width:auto" id="restoreButton">Restore</button></div>
-  <div class="rowline"><div><b>AI mode</b><small>Choose Online AI or Local AI in the message box</small></div><span>Two modes</span></div>
-  <p>Cloud storage is provided by Puter and follows its usage limits and policies. Local AI downloads a model to your device and needs compatible browser hardware.</p>
+  <p>Cloud storage is provided by Puter and follows its usage limits and policies.</p>
   <button class="action" id="aboutButton">About CHATWAVE AI</button>
  </div>
 </div>
@@ -362,12 +324,13 @@ button:disabled{opacity:.5;cursor:not-allowed}
  <div class="dialog">
   <div class="dialog-head"><h2>About CHATWAVE AI</h2><button class="close" data-close="aboutOverlay">×</button></div>
   <p><b>CHATWAVE AI</b><br>Intelligence Beyond Conversation.</p>
-  <p>Online chat is powered by the CHATWAVE AI backend. Puter provides account sign-in, cloud conversation storage and image generation. Local AI uses WebLLM to run a model in a compatible browser.</p>
+  <p>This version provides conversation management, profile settings, themes and optional cloud conversation storage through Puter.</p>
+  <p>Local AI, online AI and image generation are not included in this version.</p>
  </div>
 </div>
 
 <script type="module">
-const $ = id => document.getElementById(id);
+const $=id=>document.getElementById(id);
 
 const promptBox=$("prompt");
 const messages=$("messages");
@@ -380,22 +343,15 @@ const INDEX_KEY="chatwave:conversation-index:v1";
 const CHAT_PREFIX="chatwave:conversation:";
 const SETTINGS_KEY="chatwave:settings:v1";
 const PROFILE_KEY="chatwave:profile:v1";
-const MODEL_ID="Llama-3.2-1B-Instruct-q4f16_1-MLC";
-const CHAT_API_URL="https://chatwave-ai-backend.vercel.app/api/chat";
 
 let chatHistory=[];
 let chats=[];
 let currentChatId=null;
-let isSending=false;
 let currentUser=null;
 let saveQueue=Promise.resolve();
-let activeTool="chat";
 let attachedFile=null;
 let voiceRecognition=null;
-let localEngine=null;
-let localEnginePromise=null;
 let displayName=localStorage.getItem(PROFILE_KEY)||"";
-let webllmModule=null;
 
 function makeId(){
  return crypto.randomUUID?crypto.randomUUID():"cw-"+Date.now()+"-"+Math.random().toString(36).slice(2);
@@ -618,6 +574,7 @@ $("newChat").onclick=()=>{
  promptBox.focus();
  renderHistory();
 };
+
 async function saveCurrentChat(){
  if(!isSignedIn()||!currentChatId)return false;
  const record={
@@ -677,28 +634,6 @@ async function restoreCloudChats(){
 }
 $("restoreButton").onclick=restoreCloudChats;
 
-/* TOOLS */
-function selectTool(tool){
- activeTool=tool;
- document.querySelectorAll(".tool-chip").forEach(button=>{
-  button.classList.toggle("active",button.dataset.tool===tool);
- });
- const names={
-  chat:"Message CHATWAVE AI",
-  image:"Describe the image you want to create…",
-  document:"Ask a question about your document…",
-  coding:"What code do you need help with?",
-  research:"What would you like to research?",
-  math:"Enter your maths question…",
-  voice:"Type or use voice input…",
-  writing:"What would you like to write?"
- };
- promptBox.placeholder=names[tool]||names.chat;
-}
-document.querySelectorAll(".tool-chip").forEach(button=>{
- button.onclick=()=>selectTool(button.dataset.tool);
-});
-
 /* FILE ATTACHMENTS */
 $("attach").onclick=()=>$("fileInput").click();
 $("fileInput").onchange=()=>{
@@ -708,32 +643,9 @@ $("fileInput").onchange=()=>{
  $("attachmentNote").hidden=false;
  $("attachmentNote").textContent="Attached: "+file.name+" · "+Math.ceil(file.size/1024)+" KB";
 };
-async function getAttachmentContext(file){
- if(file.type.startsWith("image/")){
-  throw new Error("Image attachment analysis is not connected yet.");
- }
- const allowed=/\.(txt|md|csv|json|html|css|js|py|xml|log)$/i.test(file.name);
- if(!allowed){
-  throw new Error("This version supports TXT, MD, CSV, JSON, HTML, CSS, JS, PY, XML and LOG files. PDF support has not been added yet.");
- }
- const text=await file.text();
- if(text.length>60000){
-  throw new Error("This file is too large to process in one message. Please attach a smaller text file.");
- }
- return "\n\n[Attached file: "+file.name+"]\n"+text;
-}
 
-/* VOICE */
-function speakText(text){
- if(!("speechSynthesis" in window)){
-  setStatus("Speech output is not supported by this browser.");
-  return;
- }
- speechSynthesis.cancel();
- const utterance=new SpeechSynthesisUtterance(text);
- utterance.rate=1;
- speechSynthesis.speak(utterance);
-}
+/* VOICE INPUT */
+let voiceRecognition=null;
 $("voiceInput").onclick=()=>{
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!SR){
@@ -767,248 +679,24 @@ $("voiceInput").onclick=()=>{
  }
 };
 
-/* IMAGE GENERATION */
-function addGeneratedImage(image){
- const holder=document.createElement("div");
- holder.className="bubble";
- const img=document.createElement("img");
- img.className="media-result";
- img.alt="AI-generated image";
- if(image instanceof HTMLImageElement)img.src=image.src;
- else if(typeof image==="string")img.src=image;
- else if(image?.src)img.src=image.src;
- else throw new Error("The image service returned an unsupported result.");
- img.onload=()=>{area.scrollTop=area.scrollHeight;};
- holder.appendChild(img);
- const actions=document.createElement("div");
- actions.className="media-actions";
- const link=document.createElement("a");
- link.href=img.src;
- link.download="chatwave-generated-image.png";
- link.target="_blank";
- link.rel="noopener";
- link.textContent="Open / save image";
- actions.appendChild(link);
- holder.appendChild(actions);
- const row=document.createElement("div");
- row.className="msg assistant";
- const avatar=document.createElement("div");
- avatar.className="avatar";
- avatar.textContent="C";
- row.appendChild(avatar);
- row.appendChild(holder);
- messages.appendChild(row);
- area.scrollTop=area.scrollHeight;
-}
-
-/* AI INSTRUCTIONS */
-function toolInstruction(tool){
- const instructions={
-  coding:"You are CHATWAVE AI, acting as a coding assistant. Help write, explain, debug and improve code. Give complete runnable examples where appropriate.",
-  research:"You are CHATWAVE AI, acting as a research assistant. Give careful structured explanations, distinguish facts from uncertainty, and never invent live search results or citations. Live web browsing is not connected in this mode.",
-  math:"You are CHATWAVE AI, acting as a maths tutor. Explain calculations clearly and check your answers.",
-  voice:"You are CHATWAVE AI, a helpful voice assistant. Keep spoken answers natural and concise.",
-  writing:"You are CHATWAVE AI, acting as a writing assistant. Help draft, rewrite, proofread and improve writing while preserving the user's meaning.",
-  document:"You are CHATWAVE AI, acting as a document assistant. Use attached document content when supplied. If no document is attached, ask the user to attach one.",
-  chat:"You are CHATWAVE AI, an independent helpful, accurate and friendly AI assistant. Your name is CHATWAVE AI. Never identify yourself as ChatGPT, OpenAI, or another AI brand. Your tagline is Intelligence Beyond Conversation."
- };
- return instructions[tool]||instructions.chat;
-}
-
-/* LOCAL AI / WEBLLM */
-async function loadLocalAI(){
- if(localEngine)return localEngine;
- if(localEnginePromise)return localEnginePromise;
-
- localEnginePromise=(async()=>{
-  if(!navigator.gpu){
-   throw new Error("WebGPU is not available in this browser. Try Chrome on a supported device.");
-  }
-  const adapter=await navigator.gpu.requestAdapter();
-  if(!adapter)throw new Error("No compatible GPU adapter was found.");
-
-  setStatus("Loading WebLLM library…");
-  webllmModule=await import("https://esm.run/@mlc-ai/web-llm");
-
-  setStatus("Downloading and preparing the local AI model. This may take a while and use substantial data.");
-  localEngine=await webllmModule.CreateMLCEngine(MODEL_ID,{
-   initProgressCallback:progress=>{
-    setStatus(progress.text||"Preparing local AI model…");
-   }
-  });
-
-  setStatus("Local CHATWAVE AI is ready.");
-  return localEngine;
- })();
-
- try{
-  return await localEnginePromise;
- }catch(error){
-  localEnginePromise=null;
-  localEngine=null;
-  throw error;
- }
-}
-
-async function askLocalAI(history,tool){
- const engine=await loadLocalAI();
- const system={
-  role:"system",
-  content:toolInstruction(tool)+" Always identify yourself as CHATWAVE AI, never ChatGPT."
- };
- const result=await engine.chat.completions.create({
-  messages:[system,...history],
-  temperature:0.7,
-  max_tokens:700
- });
- return result.choices?.[0]?.message?.content||"";
-}
-
-/* ONLINE AI — STREAMING CHATWAVE BACKEND */
-async function askOnlineAI(history,tool,onChunk=()=>{}){
- const controller=new AbortController();
- const timeout=setTimeout(()=>controller.abort(),30000);
-
- try{
-  const response=await fetch(CHAT_API_URL,{
-   method:"POST",
-   headers:{
-    "Content-Type":"application/json",
-    "Accept":"text/event-stream"
-   },
-   body:JSON.stringify({
-    messages:[
-     {
-      role:"system",
-      content:toolInstruction(tool)+
-       " Your name is CHATWAVE AI. Never call yourself ChatGPT."
-     },
-     ...history
-    ]
-   }),
-   signal:controller.signal
-  });
-
-  if(!response.ok){
-   let data={};
-   try{
-    data=await response.json();
-   }catch(error){}
-   throw new Error(
-    data.error||
-    "The CHATWAVE backend returned an error (HTTP "+response.status+")."
-   );
-  }
-
-  if(!response.body){
-   throw new Error("Your browser does not support response streaming.");
-  }
-
-  const reader=response.body.getReader();
-  const decoder=new TextDecoder();
-
-  let buffer="";
-  let fullReply="";
-  let completed=false;
-
-  function processLine(line){
-   const trimmed=line.trim();
-   if(!trimmed.startsWith("data:"))return;
-
-   const data=trimmed.slice(5).trim();
-   if(!data)return;
-
-   let event;
-   try{
-    event=JSON.parse(data);
-   }catch(error){
-    return;
-   }
-
-   if(event.type==="delta"&&typeof event.text==="string"){
-    fullReply+=event.text;
-    onChunk(event.text);
-   }
-
-   if(event.type==="error"){
-    throw new Error(event.error||"The AI response was interrupted.");
-   }
-
-   if(event.type==="done"){
-    completed=true;
-   }
-  }
-
-  try{
-   while(true){
-    const {value,done}=await reader.read();
-    if(done)break;
-
-    buffer+=decoder.decode(value,{stream:true});
-
-    const lines=buffer.split("\n");
-    buffer=lines.pop()||"";
-
-    for(const line of lines){
-     processLine(line);
-    }
-   }
-
-   buffer+=decoder.decode();
-
-   if(buffer.trim()){
-    processLine(buffer);
-   }
-  }finally{
-   reader.releaseLock();
-  }
-
-  if(!completed){
-   throw new Error("The streaming response ended unexpectedly. Please try again.");
-  }
-
-  if(!fullReply.trim()){
-   throw new Error("The AI provider returned an empty response.");
-  }
-
-  return fullReply.trim();
-
- }catch(error){
-  if(error.name==="AbortError"){
-   throw new Error("The request took too long. Please try again.");
-  }
-
-  if(error instanceof TypeError){
-   throw new Error("Could not reach the CHATWAVE backend. Check your internet connection and backend CORS settings.");
-  }
-
-  throw error;
- }finally{
-  clearTimeout(timeout);
- }
-}
-
-/* SEND MESSAGE */
+/* SAVE MESSAGE */
 async function send(){
  const value=promptBox.value.trim();
- if((!value&&!attachedFile)||isSending)return;
+ if((!value&&!attachedFile)||sendButton.disabled)return;
 
- isSending=true;
  sendButton.disabled=true;
 
- const tool=activeTool;
- const mode=$("aiMode").value;
  const file=attachedFile;
- const userLabel=value||(file?"Please review my attached file.":"");
+ const content=value+(file?"\n[Attached file: "+file.name+"]":"");
 
  if(!currentChatId)currentChatId=makeId();
 
  chatHistory.push({
   role:"user",
-  content:userLabel+(file?" [Attached: "+file.name+"]":"")
+  content
  });
 
- addMessage(userLabel+(file?"\n[Attached: "+file.name+"]":""),"user");
+ addMessage(content,"user");
  welcome.style.display="none";
 
  promptBox.value="";
@@ -1018,100 +706,20 @@ async function send(){
  $("attachmentNote").hidden=true;
  $("attachmentNote").textContent="";
 
- const loading=addMessage(
-  tool==="image"?"Creating your image…":
-  mode==="local"?"Preparing local CHATWAVE AI…":
-  "CHATWAVE AI is thinking…",
-  "assistant"
- );
- loading.classList.add("typing");
-
- try{
-  if(tool==="image"){
-   if(!value)throw new Error("Please describe the image you want to create.");
-   if(mode==="local"){
-    throw new Error("Image generation currently uses Online AI through Puter. Switch to Online AI to create an image.");
-   }
-   if(!window.puter?.ai?.txt2img){
-    throw new Error("Puter image generation is not available. Check your connection.");
-   }
-   if(!confirm("Image generation may use AI credits or usage allowance in your Puter account. Continue only if you understand the possible usage?")){
-    throw new Error("Image generation was cancelled.");
-   }
-
-   const image=await puter.ai.txt2img(value);
-   loading.remove();
-   addGeneratedImage(image);
-   chatHistory.push({
-    role:"assistant",
-    content:"[Generated an image for: "+value+"]"
-   });
-
-  }else{
-   let attachmentText="";
-   if(file)attachmentText=await getAttachmentContext(file);
-
-   const context=chatHistory.slice(-30);
-   const userContent=userLabel+attachmentText;
-   const apiContext=context.slice(0,-1).concat([
-    {role:"user",content:userContent}
-   ]);
-
-   let answer="";
-
-   if(mode==="local"){
-    answer=await askLocalAI(apiContext,tool);
-    loading.textContent=answer;
-   }else{
-    loading.textContent="";
-
-    answer=await askOnlineAI(apiContext,tool,chunk=>{
-     loading.classList.remove("typing");
-     loading.textContent+=chunk;
-     area.scrollTop=area.scrollHeight;
-    });
-   }
-
-   if(!answer)throw new Error("The AI returned an empty response. Please try again.");
-
-   loading.textContent=answer;
-   loading.classList.remove("typing");
-
-   chatHistory.push({
-    role:"assistant",
-    content:answer
-   });
-
-   if(tool==="voice")speakText(answer);
-  }
-
-  if(chatHistory.length>100){
-   chatHistory=chatHistory.slice(-100);
-  }
-
-  if(isSignedIn()){
-   await saveCurrentChat();
-  }else{
-   setStatus("Reply received · sign in to save and sync this chat");
-  }
-
- }catch(error){
-  console.error("CHATWAVE AI error:",error);
-  loading.classList.remove("typing");
-  loading.textContent=
-   "Sorry, CHATWAVE AI could not complete that request.\n\n"+
-   (error?.message||"Please check your connection and try again.");
-
-  if(chatHistory.at(-1)?.role==="user"){
-   chatHistory.pop();
-  }
- }finally{
-  isSending=false;
-  sendButton.disabled=false;
-  promptBox.focus();
-  area.scrollTop=area.scrollHeight;
-  renderHistory();
+ if(chatHistory.length>100){
+  chatHistory=chatHistory.slice(-100);
  }
+
+ if(isSignedIn()){
+  await saveCurrentChat();
+ }else{
+  setStatus("Message added to this session · sign in to sync conversations");
+ }
+
+ sendButton.disabled=false;
+ promptBox.focus();
+ area.scrollTop=area.scrollHeight;
+ renderHistory();
 }
 
 sendButton.onclick=send;
@@ -1122,7 +730,6 @@ promptBox.addEventListener("keydown",event=>{
   send();
  }
 });
-
 promptBox.addEventListener("input",()=>{
  promptBox.style.height="auto";
  promptBox.style.height=Math.min(promptBox.scrollHeight,160)+"px";
@@ -1140,7 +747,7 @@ document.querySelectorAll("[data-prompt]").forEach(button=>{
  await refreshAccount();
  if(currentUser)await restoreCloudChats();
  await loadSettings();
- selectTool("chat");
+ renderHistory();
 })();
 
 if("serviceWorker" in navigator){
