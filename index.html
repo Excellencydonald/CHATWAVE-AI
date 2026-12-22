@@ -117,6 +117,23 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .user .bubble{background:var(--user)}
 .assistant .bubble{padding-left:0}
 .msg .avatar{width:30px;height:30px;font-size:12px}
+
+/* RESPONSE ACTIONS */
+.response-content{min-width:0;max-width:100%}
+.response-actions{
+ display:flex;align-items:center;gap:5px;
+ margin-top:7px;min-height:30px
+}
+.copy-response{
+ display:inline-flex;align-items:center;gap:6px;
+ background:transparent;color:var(--muted);
+ border-radius:8px;padding:6px 9px;font-size:12px;
+ transition:background .15s,color .15s
+}
+.copy-response:hover{background:var(--hover);color:var(--text)}
+.copy-response.copied{color:#55c98a}
+.copy-response:disabled{opacity:.4;cursor:not-allowed}
+
 .composer-wrap{
  position:absolute;bottom:0;left:0;right:0;padding:20px 18px 22px;
  background:linear-gradient(transparent,var(--bg) 22%)
@@ -534,27 +551,108 @@ function renderHistory(){
   historyBox.appendChild(button);
  });
 }
+
+/* CROSS-PLATFORM CLIPBOARD */
+async function copyResponse(text,button){
+ if(!text)return;
+
+ const original=button.innerHTML;
+
+ try{
+  if(navigator.clipboard&&window.isSecureContext){
+   await navigator.clipboard.writeText(text);
+  }else{
+   const temporary=document.createElement("textarea");
+   temporary.value=text;
+   temporary.setAttribute("readonly","");
+   temporary.style.position="fixed";
+   temporary.style.left="-9999px";
+   temporary.style.top="0";
+   temporary.style.opacity="0";
+   document.body.appendChild(temporary);
+
+   temporary.focus();
+   temporary.select();
+   temporary.setSelectionRange(0,temporary.value.length);
+
+   const copied=document.execCommand("copy");
+   temporary.remove();
+
+   if(!copied)throw new Error("Clipboard copy was not available.");
+  }
+
+  button.innerHTML="✓ Copied";
+  button.classList.add("copied");
+  setStatus("AI response copied.");
+
+  setTimeout(()=>{
+   button.innerHTML=original;
+   button.classList.remove("copied");
+  },1800);
+
+ }catch(error){
+  console.error("Copy failed:",error);
+  button.innerHTML="Copy failed";
+  setStatus("Could not copy automatically. Please select and copy the response.");
+  setTimeout(()=>button.innerHTML=original,2000);
+ }
+}
+
 function addMessage(content,role){
  const row=document.createElement("div");
  row.className="msg "+role;
+
  if(role==="assistant"){
   const avatar=document.createElement("div");
   avatar.className="avatar";
   avatar.textContent="C";
   row.appendChild(avatar);
  }
+
+ const contentWrap=document.createElement("div");
+ contentWrap.className="response-content";
+
  const bubble=document.createElement("div");
  bubble.className="bubble";
  bubble.textContent=content;
- row.appendChild(bubble);
+ contentWrap.appendChild(bubble);
+
+ if(role==="assistant"){
+  const actions=document.createElement("div");
+  actions.className="response-actions";
+
+  const copyButton=document.createElement("button");
+  copyButton.className="copy-response";
+  copyButton.type="button";
+  copyButton.innerHTML="⧉ Copy";
+  copyButton.setAttribute("aria-label","Copy AI response");
+  copyButton.title="Copy response";
+  copyButton.disabled=true;
+
+  copyButton.addEventListener("click",()=>{
+   copyResponse(bubble.textContent,copyButton);
+  });
+
+  actions.appendChild(copyButton);
+  contentWrap.appendChild(actions);
+  bubble.copyButton=copyButton;
+ }
+
+ row.appendChild(contentWrap);
  messages.appendChild(row);
  area.scrollTop=area.scrollHeight;
  return bubble;
 }
+
 function renderChatMessages(record){
  messages.innerHTML="";
  chatHistory=record.messages||[];
- chatHistory.forEach(message=>addMessage(message.content,message.role));
+ chatHistory.forEach(message=>{
+  const bubble=addMessage(message.content,message.role);
+  if(message.role==="assistant"&&bubble.copyButton){
+   bubble.copyButton.disabled=false;
+  }
+ });
  welcome.style.display=chatHistory.length?"none":"block";
  area.scrollTop=area.scrollHeight;
 }
@@ -681,7 +779,7 @@ $("voiceInput").onclick=()=>{
 /* ONLINE AI — STREAMING CHATWAVE BACKEND */
 async function askOnlineAI(history,onChunk=()=>{}){
  const controller=new AbortController();
- const timeout=setTimeout(()=>controller.abort(),35000);
+ const timeout=setTimeout(()=>controller.abort(),55000);
  let reader=null;
  let answer="";
  let completed=false;
@@ -812,6 +910,8 @@ async function send(){
 
   if(!answer.trim())answer=result.text;
 
+  assistantBubble.copyButton.disabled=false;
+
   chatHistory.push({role:"assistant",content:answer});
 
   if(chatHistory.length>100){
@@ -829,6 +929,7 @@ async function send(){
 
   if(answer){
    assistantBubble.textContent=answer+"\n\n[Connection interrupted: "+message+"]";
+   assistantBubble.copyButton.disabled=false;
    chatHistory.push({role:"assistant",content:answer});
   }else{
    assistantBubble.textContent="Sorry, CHATWAVE could not get a response. "+message;
