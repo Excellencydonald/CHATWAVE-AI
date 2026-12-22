@@ -779,7 +779,7 @@ $("voiceInput").onclick=()=>{
 /* ONLINE AI — STREAMING CHATWAVE BACKEND */
 async function askOnlineAI(history,onChunk=()=>{}){
  const controller=new AbortController();
- const timeout=setTimeout(()=>controller.abort(),55000);
+ const timeout=setTimeout(()=>controller.abort(),250000);
  let reader=null;
  let answer="";
  let completed=false;
