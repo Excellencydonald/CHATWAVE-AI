@@ -271,7 +271,7 @@ document.querySelectorAll("[data-prompt]").forEach(b=>b.onclick=()=>{promptBox.v
 
 /* Startup */
 (async function init(){chats=readLocalChats().sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));renderHistory();await refreshAccount();if(currentUser)await restoreCloudChats();await loadSettings();renderHistory();setStatus("Local saving is on · "+(currentUser?"Puter cloud sync available":"Not signed in"));})();
-if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(e=>console.error("Service worker registration failed",e)));
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(e=>console.error("Service worker registration failed",e)));
 </script>
 </body>
 </html>
