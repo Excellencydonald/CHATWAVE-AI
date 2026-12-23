@@ -178,7 +178,7 @@ $("themeSelect").addEventListener("change",saveSettings);
 /* Profile */
 function effectiveName(){return profile.name.trim()||(currentUser?.username||currentUser?.name||"Guest");}
 function avatarMarkup(el){el.innerHTML="";if(profile.image){const img=document.createElement("img");img.src=profile.image;img.alt="Profile picture";el.appendChild(img);}else el.textContent=profile.avatar||"👤";}
-function renderAccount(){const signed=!!currentUser,name=effectiveName(),initial=(name[0]||"U").toUpperCase();$("signedOutPanel").hidden=signed;$("signedInPanel").hidden=!signed;$("sideName").textContent=name;$("sideSub").textContent=signed?"Puter account · Cloud sync":"CHATWAVE profile";avatarMarkup($("sideAvatar"));$("accountName").textContent=currentUser?.username||currentUser?.name||"Puter user";$("accountEmail").textContent=currentUser?.email||"Signed in with Puter";avatarMarkup($("accountAvatar"));$("profilePreview").textContent=name;avatarMarkup($("profileAvatar"));$("syncSettingState").textContent=signed?"On":"Off";document.querySelectorAll(".avatar-choice").forEach(b=>b.classList.toggle("chosen",!profile.image&&b.dataset.avatar===profile.avatar));}
+function renderAccount(){const signed=!!currentUser,name=effectiveName();$("signedOutPanel").hidden=signed;$("signedInPanel").hidden=!signed;$("sideName").textContent=name;$("sideSub").textContent=signed?"Puter account · Cloud sync":"CHATWAVE profile";avatarMarkup($("sideAvatar"));$("accountName").textContent=currentUser?.username||currentUser?.name||"Puter user";$("accountEmail").textContent=currentUser?.email||"Signed in with Puter";avatarMarkup($("accountAvatar"));$("profilePreview").textContent=name;avatarMarkup($("profileAvatar"));$("syncSettingState").textContent=signed?"On":"Off";document.querySelectorAll(".avatar-choice").forEach(b=>b.classList.toggle("chosen",!profile.image&&b.dataset.avatar===profile.avatar));}
 function isSignedIn(){return !!(window.puter&&puter.auth&&puter.auth.isSignedIn());}
 async function refreshAccount(){try{currentUser=isSignedIn()?await puter.auth.getUser():null;}catch{currentUser=null;}renderAccount();}
 $("profileButton").onclick=()=>{ $("displayNameInput").value=profile.name||"";renderAccount();openOverlay("profileOverlay");};
@@ -259,7 +259,59 @@ async function askOnlineAI(history,onChunk=()=>{}){const controller=new AbortCon
 /* Send and regenerate */
 async function runAssistantRequest(historyForAI,bubble){let answer="";try{const result=await askOnlineAI(historyForAI,chunk=>{answer+=chunk;bubble.textContent=answer;area.scrollTop=area.scrollHeight;});if(!answer.trim())answer=result.text;bubble.textContent=answer;chatHistory.push({role:"assistant",content:answer});if(chatHistory.length>100)chatHistory=chatHistory.slice(-100);await persistCurrentChat();setStatus("Response complete · conversation saved");}
  catch(e){const msg=e.message||"Please check your connection and try again.";if(answer){bubble.textContent=answer+"\n\n[Connection interrupted: "+msg+"]";chatHistory.push({role:"assistant",content:answer});await persistCurrentChat();}else bubble.textContent="Sorry, CHATWAVE could not get a response. "+msg;setStatus("AI response failed · "+msg);}}
-async function send(){const value=promptBox.value.trim();if((!value&&!attachedFile)||isSending)return;isSending=true;sendButton.disabled=true;const file=attachedFile,content=value+(file?"\n[Attached file: "+file.name+"]":"");if(!currentChatId)currentChatId=makeId();chatHistory.push({role:"user",content});if(chatHistory.length>100)chatHistory=chatHistory.slice(-100);addMessage(content,"user");welcome.style.display="none";promptBox.value="";promptBox.style.height="auto";attachedFile=null;$("fileInput").value="";$("attachmentNote").hidden=true;$("attachmentNote").textContent="";await persistCurrentChat();setStatus("CHATWAVE is thinking…");const bubble=addMessage("","assistant");await runAssistantRequest(chatHistory.slice(),bubble);isSending=false;sendButton.disabled=false;promptBox.focus();area.scrollTop=area.scrollHeight;renderHistory();}
+async function send(){
+ const value=promptBox.value.trim();
+ if((!value&&!attachedFile)||isSending)return;
+
+ isSending=true;
+ sendButton.disabled=true;
+
+ const file=attachedFile;
+ let fileText="";
+
+ if(file){
+  try{
+   fileText=await file.text();
+  }catch(e){
+   setStatus("Could not read the attached file.");
+   isSending=false;
+   sendButton.disabled=false;
+   return;
+  }
+ }
+
+ const content=value+(file
+  ?"\n\n[Attached file: "+file.name+"]\n"+fileText.slice(0,7000)
+  :"");
+
+ if(!currentChatId)currentChatId=makeId();
+
+ chatHistory.push({role:"user",content});
+ if(chatHistory.length>100)chatHistory=chatHistory.slice(-100);
+
+ addMessage(content,"user");
+ welcome.style.display="none";
+
+ promptBox.value="";
+ promptBox.style.height="auto";
+ attachedFile=null;
+ $("fileInput").value="";
+ $("attachmentNote").hidden=true;
+ $("attachmentNote").textContent="";
+
+ await persistCurrentChat();
+
+ setStatus("CHATWAVE is thinking…");
+
+ const bubble=addMessage("","assistant");
+ await runAssistantRequest(chatHistory.slice(),bubble);
+
+ isSending=false;
+ sendButton.disabled=false;
+ promptBox.focus();
+ area.scrollTop=area.scrollHeight;
+ renderHistory();
+}
 async function regenerateLastResponse(){if(isSending||!currentChatId)return;const last=chatHistory[chatHistory.length-1];if(!last||last.role!=="assistant"){setStatus("There is no previous answer to regenerate.");return;}chatHistory.pop();const previous=messages.lastElementChild;if(previous?.classList.contains("assistant"))previous.remove();await persistCurrentChat();isSending=true;sendButton.disabled=true;setStatus("Regenerating response…");const bubble=addMessage("","assistant");await runAssistantRequest(chatHistory.slice(),bubble);isSending=false;sendButton.disabled=false;renderHistory();}
 $("send").onclick=send;promptBox.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send();}});
 promptBox.addEventListener("input",()=>{promptBox.style.height="auto";promptBox.style.height=Math.min(promptBox.scrollHeight,160)+"px";});
