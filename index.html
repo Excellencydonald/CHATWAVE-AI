@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,7 +7,7 @@
 <meta name="theme-color" content="#000000">
 <meta name="description" content="CHATWAVE AI - Intelligence Beyond Conversation.">
 <title>CHATWAVE AI</title>
-<link rel="manifest" href="./manifest.webmanifest">
+<link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./assets/chatwave-icon.svg" type="image/svg+xml">
 <script src="https://js.puter.com/v2/"></script>
 <style>
@@ -39,6 +40,10 @@ button,textarea,input,select{font:inherit}button{cursor:pointer;color:inherit;bo
 .topbar{height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;border-bottom:1px solid transparent}
 .top-left{display:flex;align-items:center;gap:12px}.menu{display:none;background:transparent;font-size:21px}
 .model{background:transparent;font-weight:600;font-size:16px}.model span{color:var(--muted);font-weight:400}.topright{color:var(--muted);font-size:12px}
+.top-actions{display:flex;align-items:center;gap:12px}
+.install-btn{background:var(--hover);border:1px solid var(--line);border-radius:20px;padding:7px 12px;font-size:12px;font-weight:600;color:var(--text);white-space:nowrap}
+.install-btn:hover{border-color:var(--accent)}
+.install-btn[hidden]{display:none}
 .chatarea{flex:1;overflow:auto;padding:28px 18px 180px}
 .welcome{max-width:760px;margin:12vh auto 0;text-align:center}.welcome h1{font-size:30px;font-weight:600;letter-spacing:-.8px;margin:0 0 14px}
 .gradient{background:linear-gradient(90deg,#63d9ed,#8792ff,#c38aff);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -77,6 +82,9 @@ button,textarea,input,select{font:inherit}button{cursor:pointer;color:inherit;bo
 .avatar-choice{width:42px;height:42px;border-radius:50%;background:var(--hover);border:2px solid var(--line);font-size:22px}
 .avatar-choice.chosen{border-color:var(--accent)}
 .menu-note{font-size:12px;color:var(--muted);margin:2px 0 8px}
+.install-steps{padding-left:22px;color:var(--text);font-size:14px}
+.install-steps li{margin:9px 0}
+.install-help{background:var(--hover);border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:12px}
 @media(max-width:700px){
  .sidebar{position:fixed;inset:0 auto 0 0;width:min(300px,85vw);transform:translateX(-105%);box-shadow:10px 0 40px #0008}
  .sidebar.open{transform:translateX(0)}.sidebar-close{display:block}
@@ -85,6 +93,7 @@ button,textarea,input,select{font:inherit}button{cursor:pointer;color:inherit;bo
  .chatarea{padding:16px 14px 170px}.welcome{margin:10vh auto 0}.welcome h1{font-size:25px}
  .suggestions{grid-template-columns:1fr}.composer-wrap{padding:12px 10px 16px}.topright{display:none}
  .response-actions{gap:1px}.response-action{padding:6px}
+ .top-actions{gap:6px}.install-btn{padding:6px 9px;font-size:11px}
 }
 </style>
 </head>
@@ -100,7 +109,10 @@ button,textarea,input,select{font:inherit}button{cursor:pointer;color:inherit;bo
 </aside>
 <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
 <main class="main">
- <header class="topbar"><div class="top-left"><button class="menu" id="menu" aria-label="Open menu">☰</button><button class="model">CHATWAVE <span>AI ▾</span></button></div><div class="topright">Intelligence Beyond Conversation</div></header>
+ <header class="topbar">
+  <div class="top-left"><button class="menu" id="menu" aria-label="Open menu">☰</button><button class="model">CHATWAVE <span>AI ▾</span></button></div>
+  <div class="top-actions"><div class="topright">Intelligence Beyond Conversation</div><button class="install-btn" id="installAppButton">↓ Install App</button></div>
+ </header>
  <section class="chatarea" id="chatarea">
   <div class="welcome" id="welcome"><h1>Welcome to <span class="gradient">CHATWAVE.</span></h1><p>Ask questions, explore ideas and have a conversation with CHATWAVE AI.</p>
    <div class="suggestions"><button class="suggestion" data-prompt="Writing ideas"><b>✎ Writing ideas</b><small>Save ideas for later</small></button><button class="suggestion" data-prompt="Learning notes"><b>◉ Learning notes</b><small>Keep useful notes</small></button><button class="suggestion" data-prompt="Project notes"><b>▤ Project notes</b><small>Organize your thoughts</small></button><button class="suggestion" data-prompt="Creative ideas"><b>✧ Creative ideas</b><small>Record new ideas</small></button></div>
@@ -140,6 +152,39 @@ button,textarea,input,select{font:inherit}button{cursor:pointer;color:inherit;bo
  <button class="action" id="renameChatAction">✎ Rename</button><button class="action" id="archiveChatAction">▣ Archive</button><button class="action" id="shareChatAction">↗ Share conversation</button><button class="action danger" id="deleteChatAction">Delete conversation</button>
 </div></div>
 <div class="overlay" id="renameOverlay"><div class="dialog"><div class="dialog-head"><h2>Rename conversation</h2><button class="close" data-close="renameOverlay">×</button></div><label class="field"><span>Conversation name</span><input id="renameInput" maxlength="80"></label><button class="action primary" id="saveRename">Save name</button></div></div>
+
+<!-- PWA installation instructions -->
+<div class="overlay" id="installOverlay">
+ <div class="dialog">
+  <div class="dialog-head"><h2>Install CHATWAVE AI</h2><button class="close" data-close="installOverlay" aria-label="Close installation instructions">×</button></div>
+  <p id="installIntro">Add CHATWAVE AI to your device for a convenient app-like experience.</p>
+  <div id="androidInstallHelp" hidden>
+   <p>Your browser can install CHATWAVE AI from its menu. If an installation prompt is available, use the Install App button again.</p>
+   <ol class="install-steps">
+    <li>Open this website in Google Chrome.</li>
+    <li>Tap Chrome's three-dot menu.</li>
+    <li>Choose <b>Install app</b> or <b>Add to Home screen</b>, if shown.</li>
+    <li>Follow the confirmation steps.</li>
+   </ol>
+  </div>
+  <div id="iosInstallHelp" hidden>
+   <p>To install CHATWAVE AI on an iPhone or iPad:</p>
+   <ol class="install-steps">
+    <li>Open CHATWAVE AI in <b>Safari</b>.</li>
+    <li>Tap the <b>Share</b> button.</li>
+    <li>Scroll down and choose <b>Add to Home Screen</b>.</li>
+    <li>Tap <b>Add</b> to finish.</li>
+   </ol>
+  </div>
+  <div id="otherInstallHelp" hidden>
+   <p>Open CHATWAVE AI in a supported browser and check its menu for an option such as <b>Install app</b> or <b>Add to Home screen</b>.</p>
+  </div>
+  <div id="alreadyInstalledHelp" hidden>
+   <p>CHATWAVE AI is already installed on this device.</p>
+  </div>
+  <div class="install-help"><p>Installation availability depends on your browser and device. CHATWAVE AI needs an internet connection for online AI conversations.</p></div>
+ </div>
+</div>
 
 <script type="module">
 const $=id=>document.getElementById(id);
@@ -321,9 +366,100 @@ $("attach").onclick=()=>$("fileInput").click();$("fileInput").onchange=()=>{cons
 $("voiceInput").onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){setStatus("Voice input is not supported in this browser.");return;}if(voiceRecognition){voiceRecognition.stop();voiceRecognition=null;return;}voiceRecognition=new SR();voiceRecognition.lang=navigator.language||"en-US";voiceRecognition.interimResults=true;voiceRecognition.onresult=e=>{let text="";for(let i=e.resultIndex;i<e.results.length;i++)text+=e.results[i][0].transcript;promptBox.value=text;promptBox.dispatchEvent(new Event("input"));};voiceRecognition.onerror=e=>setStatus("Voice input error: "+e.error);voiceRecognition.onend=()=>voiceRecognition=null;try{voiceRecognition.start();setStatus("Listening… speak now.");}catch{setStatus("Could not start voice input. Check microphone permission.");voiceRecognition=null;}};
 document.querySelectorAll("[data-prompt]").forEach(b=>b.onclick=()=>{promptBox.value=b.dataset.prompt;promptBox.focus();});
 
+/* PWA installation */
+let deferredInstallPrompt=null;
+
+function isAppInstalled(){
+ return window.matchMedia("(display-mode: standalone)").matches ||
+        window.navigator.standalone === true;
+}
+
+function isIOSDevice(){
+ return /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+        (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1);
+}
+
+function showInstallHelp(){
+ $("androidInstallHelp").hidden=true;
+ $("iosInstallHelp").hidden=true;
+ $("otherInstallHelp").hidden=true;
+ $("alreadyInstalledHelp").hidden=true;
+
+ if(isAppInstalled()){
+  $("installIntro").textContent="CHATWAVE AI is installed on this device.";
+  $("alreadyInstalledHelp").hidden=false;
+ }else if(isIOSDevice()){
+  $("installIntro").textContent="Install CHATWAVE AI from Safari using these steps.";
+  $("iosInstallHelp").hidden=false;
+ }else if(/android/i.test(navigator.userAgent)){
+  $("installIntro").textContent="Install CHATWAVE AI on your Android device.";
+  $("androidInstallHelp").hidden=false;
+ }else{
+  $("installIntro").textContent="Install CHATWAVE AI on your device.";
+  $("otherInstallHelp").hidden=false;
+ }
+
+ openOverlay("installOverlay");
+}
+
+$("installAppButton").addEventListener("click",async()=>{
+ if(isAppInstalled()){
+  showInstallHelp();
+  return;
+ }
+
+ if(deferredInstallPrompt){
+  deferredInstallPrompt.prompt();
+  try{
+   const choice=await deferredInstallPrompt.userChoice;
+   if(choice.outcome==="accepted"){
+    setStatus("CHATWAVE installation accepted.");
+   }else{
+    setStatus("Installation was cancelled.");
+   }
+  }catch(e){
+   console.warn("Install prompt result unavailable",e);
+   showInstallHelp();
+  }
+  deferredInstallPrompt=null;
+  return;
+ }
+
+ showInstallHelp();
+});
+
+window.addEventListener("beforeinstallprompt",event=>{
+ event.preventDefault();
+ deferredInstallPrompt=event;
+ $("installAppButton").textContent="↓ Install App";
+});
+
+window.addEventListener("appinstalled",()=>{
+ deferredInstallPrompt=null;
+ $("installAppButton").textContent="✓ Installed";
+ $("installIntro").textContent="CHATWAVE AI has been installed.";
+ $("androidInstallHelp").hidden=true;
+ $("iosInstallHelp").hidden=true;
+ $("otherInstallHelp").hidden=true;
+ $("alreadyInstalledHelp").hidden=false;
+ setStatus("CHATWAVE AI installed successfully.");
+});
+
+if(isAppInstalled()){
+ $("installAppButton").textContent="✓ Installed";
+}
+
 /* Startup */
 (async function init(){chats=readLocalChats().sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));renderHistory();await refreshAccount();if(currentUser)await restoreCloudChats();await loadSettings();renderHistory();setStatus("Local saving is on · "+(currentUser?"Puter cloud sync available":"Not signed in"));})();
-if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(e=>console.error("Service worker registration failed",e)));
+
+/* Register the service worker using the actual repository filename */
+if("serviceWorker" in navigator){
+ window.addEventListener("load",()=>{
+  navigator.serviceWorker.register("./service-worker.js")
+   .then(()=>console.log("CHATWAVE service worker registered"))
+   .catch(e=>console.error("Service worker registration failed",e));
+ });
+}
 </script>
 </body>
 </html>
