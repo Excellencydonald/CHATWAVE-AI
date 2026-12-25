@@ -1,4 +1,5 @@
-const CACHE_NAME = "chatwave-ai-v3";
+
+const CACHE_NAME = "chatwave-ai-v4";
 
 const APP_FILES = [
   "./",
@@ -41,18 +42,31 @@ self.addEventListener("fetch", (event) => {
 
   if (url.origin !== self.location.origin) return;
 
+  // Never cache API requests.
+  if (url.pathname.startsWith("/api/")) return;
+
   if (request.mode === "navigate") {
     event.respondWith(
       fetch(request)
         .then((response) => {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then((cache) =>
-            cache.put("./index.html", copy)
-          );
+          if (response.ok) {
+            const copy = response.clone();
+
+            caches.open(CACHE_NAME).then((cache) =>
+              cache.put("./index.html", copy)
+            );
+          }
+
           return response;
         })
-        .catch(() => caches.match("./index.html"))
+        .catch(async () => {
+          return (
+            await caches.match("./index.html") ||
+            await caches.match("./")
+          );
+        })
     );
+
     return;
   }
 
@@ -63,10 +77,12 @@ self.addEventListener("fetch", (event) => {
       return fetch(request).then((response) => {
         if (response.ok) {
           const copy = response.clone();
+
           caches.open(CACHE_NAME).then((cache) =>
             cache.put(request, copy)
           );
         }
+
         return response;
       });
     })
