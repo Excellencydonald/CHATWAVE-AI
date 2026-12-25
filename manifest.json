@@ -1,11 +1,15 @@
 
 {
+  "id": "./",
   "name": "CHATWAVE AI",
   "short_name": "CHATWAVE",
   "description": "Intelligence Beyond Conversation.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
+  "display_override": [
+    "standalone"
+  ],
   "orientation": "any",
   "background_color": "#000000",
   "theme_color": "#000000",
